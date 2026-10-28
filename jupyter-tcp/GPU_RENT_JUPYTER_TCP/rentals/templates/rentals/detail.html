@@ -1,0 +1,50 @@
+
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <title>租借資訊</title>
+</head>
+<body>
+
+    <h1>GPU 租借資訊</h1>
+
+    <p>租借編號：{{ rental.id }}</p>
+
+    <p>運算環境：{{ rental.framework }}</p>
+
+    <p>最低 VRAM：{{ rental.min_vram_gb }} GB</p>
+
+    <p>租借時間：{{ rental.duration_minutes }} 分鐘</p>
+
+    <p>目前狀態：{{ rental.status }}</p>
+
+    <p>
+        分配 GPU：
+        {% if rental.assigned_gpu %}
+            {{ rental.assigned_gpu.name }}
+        {% else %}
+            尚未分配
+        {% endif %}
+    </p>
+
+    {% if can_access_lab %}
+    <p><a href="{% url 'rentals:lab' rental.id %}">進入模擬 JupyterLab 入口</a></p>
+    {% endif %}
+    {% if notebook_enabled %}
+    <p>CPU 工作區：64 MiB 硬配額；每 60 秒及停止前保存快照。突然斷電可能遺失最近修改。</p>
+    <p>最近中央保存時間：{{ rental.notebook_runtime.last_checkpoint_at|default:"尚未保存" }}</p>
+    {% if can_access_notebook %}
+    <form method="post" action="{% url 'notebooks:launch' rental.id %}">
+        {% csrf_token %}<button type="submit">開啟我的 CPU JupyterLab</button>
+    </form>
+    {% endif %}
+    <p><a href="{% url 'notebooks:download' rental.id %}">下載最新已保存工作區（ZIP）</a></p>
+    {% endif %}
+
+    <a href="{% url 'rentals:create' %}">
+        建立另一筆租借
+    </a>
+
+</body>
+</html>

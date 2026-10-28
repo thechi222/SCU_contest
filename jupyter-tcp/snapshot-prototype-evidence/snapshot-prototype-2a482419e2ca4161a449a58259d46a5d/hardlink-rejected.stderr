@@ -1,0 +1,16 @@
+{"event": "started", "pid": 99, "start": 465306}
+{"event": "identity", "init": "/usr/sbin/docker-init", "init_sha256": "f17d5b17245e589a39aceabecb57ac05c56460f66955dd79bf21f63fcc8edcaf", "init_uids": [65532, 65532, 65532, 65532], "pid": 99, "start": 465306, "uid": 65532}
+{"attempts": 2, "event": "frozen", "pid": 99, "processes": [{"pid": 7, "start": 465016, "state": "T", "uids": [65532, 65532, 65532, 65532]}], "start": 465306, "time_ns": 4653225023081}
+{"after": "b'\\x00\\x00\\x00\\x00\\x00\\x00\\x01`'", "before": "b'\\x00\\x00\\x00\\x00\\x00\\x00\\x01`'", "equal": true, "event": "hold", "processes": [{"pid": 7, "start": 465016, "state": "T", "uids": [65532, 65532, 65532, 65532]}], "seconds": 0.35}
+{"event": "error", "message": "only single-link regular files/directories accepted", "type": "ValueError"}
+{"event": "resumed", "failed": [], "preserved": [], "resumed": [[7, 465016]]}
+Traceback (most recent call last):
+  File "<string>", line 200, in <module>
+    raw, manifest, counters = collect()
+                              ~~~~~~~^^
+  File "<string>", line 178, in collect
+    walk(root, "", 0)
+    ~~~~^^^^^^^^^^^^^
+  File "<string>", line 177, in walk
+    raise ValueError("only single-link regular files/directories accepted")
+ValueError: only single-link regular files/directories accepted

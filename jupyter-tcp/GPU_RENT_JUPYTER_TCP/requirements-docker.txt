@@ -1,0 +1,2 @@
+# Optional: FakeExecutor does not need this SDK.
+docker==7.1.0

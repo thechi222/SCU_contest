@@ -1,0 +1,99 @@
+{
+  "verified_at": 1793169753.339484,
+  "status": "PASS",
+  "read_only": true,
+  "original_db": {
+    "bytes": 172032,
+    "sha256": "db18bbc225da11cccb6cd2e468e3b19c7e5bf60abde8bc69e4e7018d83256125"
+  },
+  "old_source_count": 184,
+  "old_source_changed": [],
+  "engine": "29.9.2",
+  "docker_baseline": {
+    "containers": {
+      "baseline_count": 134,
+      "missing": [],
+      "current_count": 167
+    },
+    "volumes": {
+      "baseline_count": 14,
+      "missing": [],
+      "current_count": 18
+    },
+    "images": {
+      "baseline_count": 24,
+      "missing": [],
+      "current_count": 75
+    },
+    "networks": {
+      "baseline_count": 15,
+      "missing": [],
+      "current_count": 22
+    }
+  },
+  "deployments": [
+    {
+      "namespace": "nb-727048e21f0847d780741f540037aa55",
+      "strict_https": {
+        "status": "PASS",
+        "scope": "structure-and-strict-HTTPS-only",
+        "namespace": "nb-727048e21f0847d780741f540037aa55",
+        "origin": "https://127.0.0.1:8443",
+        "web_container_id": "94950b01a99743c908cf91955129a44a2327dee6098458d493e0e572ab33f92e",
+        "ingress_container_id": "2385863e4ae36b80329e4fc685cb4b25f629d54e8caed6eac445229427f99f32",
+        "verified_at": 1793169756.160387
+      },
+      "policies": [
+        {
+          "namespace": "nb-727048e21f0847d780741f540037aa55",
+          "enabled": false
+        }
+      ],
+      "fixtures": [
+        {
+          "id": "a2416a8c2351211d0b01e582e9045bf4ce3ca3fcb18489a8ad79d54214b81892",
+          "stopped": true
+        },
+        {
+          "id": "386a81bb9de7573028d44cc518a86c9c0ca4c20e8c5f669fe80b29f4fc787ecb",
+          "stopped": true
+        }
+      ]
+    },
+    {
+      "namespace": "nb-26dc5cb8806448bdac97b3419360cd70",
+      "strict_https": {
+        "status": "PASS",
+        "scope": "structure-and-strict-HTTPS-only",
+        "namespace": "nb-26dc5cb8806448bdac97b3419360cd70",
+        "origin": "https://127.0.0.1:9443",
+        "web_container_id": "5add68f33bb1183b3c96e105e1820b4d18f7a2aa872b8315eb015b70dc49cb07",
+        "ingress_container_id": "50c25afc373971397c1491dd1e518d26fe0f7eb63b1939d089c21f35666c5310",
+        "verified_at": 1793169758.0802429
+      },
+      "policies": [
+        {
+          "namespace": "nb-26dc5cb8806448bdac97b3419360cd70",
+          "enabled": false
+        }
+      ],
+      "fixtures": [
+        {
+          "id": "f7b6fc158bb209d9ae976bbbd3197697a800a4fc18ac8f7fa0952789d39e5f35",
+          "stopped": true
+        }
+      ]
+    }
+  ],
+  "prototype_containers": [
+    "26956ed4b09676258b0addfc28de136617096727683ea42de8c3dbe6d23a0830",
+    "6109bd590b6dbda71197d238090f821a8a8312b424fec528bb10a0e92869536c",
+    "1cc9a5aea97a161e59b9bc513d8c668f590bf1247a42dbf9cb38ade2cd6ff440",
+    "2d6e981d42b8dc55d949e1895f44631e3a378ad47d8fbf32ca502a6857d0fe1c",
+    "4bf925a4ec90ba2f0d8fde8c867733afeefbaa0a56c3c750f8e0db87d4551a01",
+    "43060f710ab9ea63d3690ec00450bcec000c99f712300f9a7ae8f468b2f427de",
+    "a2c96c5fa33c413d6121bbbde8dc9d061d3ae95e5ad2d2bc8a468d57b7822f6b",
+    "ee57b761f2a88e3ade524c724d4c47caae998157a1be5dfd908c13e3a7cfb594",
+    "ca57c1a0b8a2f96e1d5f386e72ebf8931bce5aaaad214b4ce5aa6e8d38a12938"
+  ]
+}

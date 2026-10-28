@@ -1,0 +1,267 @@
+{
+  "status": "PASS",
+  "containers": [
+    {
+      "id": "26956ed4b09676258b0addfc28de136617096727683ea42de8c3dbe6d23a0830",
+      "name": "snapshot-prototype-1c647547765448179b79260ddad66efc-baseline",
+      "run": "snapshot-prototype-1c647547765448179b79260ddad66efc",
+      "terminated": true,
+      "state": {
+        "Status": "exited",
+        "Running": false,
+        "Paused": false,
+        "Restarting": false,
+        "OOMKilled": false,
+        "Dead": false,
+        "Pid": 0,
+        "ExitCode": 137,
+        "Error": "",
+        "StartedAt": "2026-10-28T06:25:01.648940131Z",
+        "FinishedAt": "2026-10-28T06:25:13.241497703Z"
+      }
+    },
+    {
+      "id": "6109bd590b6dbda71197d238090f821a8a8312b424fec528bb10a0e92869536c",
+      "name": "snapshot-prototype-1c647547765448179b79260ddad66efc-healthcheck",
+      "run": "snapshot-prototype-1c647547765448179b79260ddad66efc",
+      "terminated": true,
+      "state": {
+        "Status": "exited",
+        "Running": false,
+        "Paused": false,
+        "Restarting": false,
+        "OOMKilled": false,
+        "Dead": false,
+        "Pid": 0,
+        "ExitCode": 143,
+        "Error": "",
+        "StartedAt": "2026-10-28T06:25:13.386971361Z",
+        "FinishedAt": "2026-10-28T06:25:33.43137004Z",
+        "Health": {
+          "Status": "unhealthy",
+          "FailingStreak": 0,
+          "Log": [
+            {
+              "Start": "2026-10-28T06:25:28.044433807Z",
+              "End": "2026-10-28T06:25:28.282736675Z",
+              "ExitCode": 0,
+              "Output": ""
+            },
+            {
+              "Start": "2026-10-28T06:25:29.283524797Z",
+              "End": "2026-10-28T06:25:29.522271311Z",
+              "ExitCode": 0,
+              "Output": ""
+            },
+            {
+              "Start": "2026-10-28T06:25:30.524652907Z",
+              "End": "2026-10-28T06:25:30.763663049Z",
+              "ExitCode": 0,
+              "Output": ""
+            },
+            {
+              "Start": "2026-10-28T06:25:31.764569865Z",
+              "End": "2026-10-28T06:25:32.003522679Z",
+              "ExitCode": 0,
+              "Output": ""
+            },
+            {
+              "Start": "2026-10-28T06:25:33.004168939Z",
+              "End": "2026-10-28T06:25:33.24434585Z",
+              "ExitCode": 0,
+              "Output": ""
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "1cc9a5aea97a161e59b9bc513d8c668f590bf1247a42dbf9cb38ade2cd6ff440",
+      "name": "snapshot-prototype-1c647547765448179b79260ddad66efc-self-continue-timer",
+      "run": "snapshot-prototype-1c647547765448179b79260ddad66efc",
+      "terminated": true,
+      "state": {
+        "Status": "exited",
+        "Running": false,
+        "Paused": false,
+        "Restarting": false,
+        "OOMKilled": false,
+        "Dead": false,
+        "Pid": 0,
+        "ExitCode": 143,
+        "Error": "",
+        "StartedAt": "2026-10-28T06:25:16.525422679Z",
+        "FinishedAt": "2026-10-28T06:25:33.507636568Z"
+      }
+    },
+    {
+      "id": "2d6e981d42b8dc55d949e1895f44631e3a378ad47d8fbf32ca502a6857d0fe1c",
+      "name": "snapshot-prototype-1c647547765448179b79260ddad66efc-timeout",
+      "run": "snapshot-prototype-1c647547765448179b79260ddad66efc",
+      "terminated": true,
+      "state": {
+        "Status": "exited",
+        "Running": false,
+        "Paused": false,
+        "Restarting": false,
+        "OOMKilled": false,
+        "Dead": false,
+        "Pid": 0,
+        "ExitCode": 137,
+        "Error": "",
+        "StartedAt": "2026-10-28T06:25:18.871729765Z",
+        "FinishedAt": "2026-10-28T06:25:33.30812804Z"
+      }
+    },
+    {
+      "id": "4bf925a4ec90ba2f0d8fde8c867733afeefbaa0a56c3c750f8e0db87d4551a01",
+      "name": "snapshot-prototype-2a482419e2ca4161a449a58259d46a5d-baseline",
+      "run": "snapshot-prototype-2a482419e2ca4161a449a58259d46a5d",
+      "terminated": true,
+      "state": {
+        "Status": "exited",
+        "Running": false,
+        "Paused": false,
+        "Restarting": false,
+        "OOMKilled": false,
+        "Dead": false,
+        "Pid": 0,
+        "ExitCode": 137,
+        "Error": "",
+        "StartedAt": "2026-10-28T06:21:54.765044991Z",
+        "FinishedAt": "2026-10-28T06:22:06.454867109Z"
+      }
+    },
+    {
+      "id": "43060f710ab9ea63d3690ec00450bcec000c99f712300f9a7ae8f468b2f427de",
+      "name": "snapshot-prototype-2a482419e2ca4161a449a58259d46a5d-healthcheck",
+      "run": "snapshot-prototype-2a482419e2ca4161a449a58259d46a5d",
+      "terminated": true,
+      "state": {
+        "Status": "exited",
+        "Running": false,
+        "Paused": false,
+        "Restarting": false,
+        "OOMKilled": false,
+        "Dead": false,
+        "Pid": 0,
+        "ExitCode": 143,
+        "Error": "",
+        "StartedAt": "2026-10-28T06:22:06.603100907Z",
+        "FinishedAt": "2026-10-28T06:22:24.323985486Z",
+        "Health": {
+          "Status": "unhealthy",
+          "FailingStreak": 0,
+          "Log": [
+            {
+              "Start": "2026-10-28T06:22:18.762008276Z",
+              "End": "2026-10-28T06:22:19.000413632Z",
+              "ExitCode": 0,
+              "Output": ""
+            },
+            {
+              "Start": "2026-10-28T06:22:20.001110644Z",
+              "End": "2026-10-28T06:22:20.238249295Z",
+              "ExitCode": 0,
+              "Output": ""
+            },
+            {
+              "Start": "2026-10-28T06:22:21.238986069Z",
+              "End": "2026-10-28T06:22:21.475952036Z",
+              "ExitCode": 0,
+              "Output": ""
+            },
+            {
+              "Start": "2026-10-28T06:22:22.476761103Z",
+              "End": "2026-10-28T06:22:22.717075231Z",
+              "ExitCode": 0,
+              "Output": ""
+            },
+            {
+              "Start": "2026-10-28T06:22:23.718241534Z",
+              "End": "2026-10-28T06:22:23.954968283Z",
+              "ExitCode": 0,
+              "Output": ""
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "a2c96c5fa33c413d6121bbbde8dc9d061d3ae95e5ad2d2bc8a468d57b7822f6b",
+      "name": "snapshot-prototype-2a482419e2ca4161a449a58259d46a5d-timeout",
+      "run": "snapshot-prototype-2a482419e2ca4161a449a58259d46a5d",
+      "terminated": true,
+      "state": {
+        "Status": "exited",
+        "Running": false,
+        "Paused": false,
+        "Restarting": false,
+        "OOMKilled": false,
+        "Dead": false,
+        "Pid": 0,
+        "ExitCode": 137,
+        "Error": "",
+        "StartedAt": "2026-10-28T06:22:09.752906666Z",
+        "FinishedAt": "2026-10-28T06:22:24.215830865Z"
+      }
+    },
+    {
+      "id": "ee57b761f2a88e3ade524c724d4c47caae998157a1be5dfd908c13e3a7cfb594",
+      "name": "snapshot-prototype-3de28d197f9a413b8cc7c53baaa36886-self-continue-restop",
+      "run": "snapshot-prototype-3de28d197f9a413b8cc7c53baaa36886",
+      "terminated": true,
+      "state": {
+        "Status": "exited",
+        "Running": false,
+        "Paused": false,
+        "Restarting": false,
+        "OOMKilled": false,
+        "Dead": false,
+        "Pid": 0,
+        "ExitCode": 143,
+        "Error": "",
+        "StartedAt": "2026-10-28T06:27:32.981316049Z",
+        "FinishedAt": "2026-10-28T06:27:35.19058554Z"
+      }
+    },
+    {
+      "id": "ca57c1a0b8a2f96e1d5f386e72ebf8931bce5aaaad214b4ce5aa6e8d38a12938",
+      "name": "snapshot-prototype-b7a90e385d7c4568b1f20e14777d1160-baseline",
+      "run": "snapshot-prototype-b7a90e385d7c4568b1f20e14777d1160",
+      "terminated": true,
+      "state": {
+        "Status": "exited",
+        "Running": false,
+        "Paused": false,
+        "Restarting": false,
+        "OOMKilled": false,
+        "Dead": false,
+        "Pid": 0,
+        "ExitCode": 143,
+        "Error": "",
+        "StartedAt": "2026-10-28T06:20:50.29037009Z",
+        "FinishedAt": "2026-10-28T06:20:50.915593865Z"
+      }
+    }
+  ],
+  "source_unchanged": {
+    "C:\\Users\\user\\Documents\\Codex\\2026-10-28\\readme-jupyter-cpu-md-phase5-resumed\\outputs\\GPU_RENT_JUPYTER_TCP\\gpu_hosts\\workspace_store.py": {
+      "sha256": "beccf7c7e289a993af42071101eaa96b0020b94b09ff294ad589baeb1e220f47",
+      "matches": true
+    },
+    "C:\\Users\\user\\Documents\\Codex\\2026-10-28\\readme-jupyter-cpu-md-phase5-resumed\\outputs\\GPU_RENT_JUPYTER_TCP\\gpu_hosts\\jupyter_executor.py": {
+      "sha256": "5efcdb2f7661ecbc08d4136419eecb4a16717a64753a39010f786ef220f8e6e8",
+      "matches": true
+    },
+    "C:\\Users\\user\\Documents\\Codex\\2026-10-28\\readme-jupyter-cpu-md-phase5-resumed\\outputs\\GPU_RENT_JUPYTER_TCP\\docker\\security\\seccomp.json": {
+      "sha256": "01536f1d1df938ae611eba20d6349e0de7a99b6ecdee1549427a0b01b8301e28",
+      "matches": true
+    },
+    "C:\\Users\\user\\Documents\\Codex\\2026-10-28\\readme-jupyter-cpu-md-phase5-resumed\\outputs\\GPU_RENT_JUPYTER_TCP\\docker\\jupyter-cpu\\approved-profile.json": {
+      "sha256": "f28fd1e83fdc8ccd840b115e88ecefd256580ca80914337b033cee033915f968",
+      "matches": true
+    }
+  },
+  "failures": []
+}

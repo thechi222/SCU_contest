@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <title>登入算力接力站</title>
+</head>
+<body>
+    <h1>登入算力接力站</h1>
+    {% if form.errors %}<p>帳號或密碼不正確，請重試。</p>{% endif %}
+    <form method="post">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <input type="hidden" name="next" value="{{ next }}">
+        <button type="submit">登入</button>
+    </form>
+</body>
+</html>

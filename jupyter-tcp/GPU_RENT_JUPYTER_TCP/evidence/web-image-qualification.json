@@ -1,0 +1,28 @@
+{
+  "kind": "web-image-only",
+  "passed": true,
+  "namespace": "webimg-197dd8afaa314c46a364c51fe0108be8",
+  "platform_started": false,
+  "image_id": "sha256:60a1989156eec8fb4e206374aeda22fed7fce326cec8842c40e1d0ad755a20e0",
+  "container_id": "675263ee9f9cf163d2aea80a3affc7b55b635a7a7c1b52073ec5055706093c38",
+  "probe": {
+    "uid": 10001,
+    "docker_installed": false,
+    "docker_socket": false,
+    "ip_forward": false
+  },
+  "terminated": {
+    "Status": "exited",
+    "Running": false,
+    "Paused": false,
+    "Restarting": false,
+    "OOMKilled": false,
+    "Dead": false,
+    "Pid": 0,
+    "ExitCode": 0,
+    "Error": "",
+    "StartedAt": "2026-10-23T14:38:52.69987709Z",
+    "FinishedAt": "2026-10-23T14:38:54.528240415Z"
+  },
+  "retained_container": "675263ee9f9cf163d2aea80a3affc7b55b635a7a7c1b52073ec5055706093c38"
+}

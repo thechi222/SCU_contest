@@ -1,0 +1,18 @@
+[
+  {
+    "command": [
+      "check"
+    ],
+    "exit_code": 0,
+    "output": "System check identified no issues (0 silenced).\n"
+  },
+  {
+    "command": [
+      "makemigrations",
+      "--check",
+      "--dry-run"
+    ],
+    "exit_code": 0,
+    "output": "No changes detected\n"
+  }
+]

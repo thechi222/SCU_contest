@@ -1,0 +1,10 @@
+{
+  "db_volume": "nb-26dc5cb8806448bdac97b3419360cd70-state",
+  "secret_volume": "nb-26dc5cb8806448bdac97b3419360cd70-secrets",
+  "front_network": "5080c397aad0200e6d993183b3cede3f9d9be8e61aa75e448a7cf0ffbce2aa4a",
+  "backend_network": "9e5eae51958dbeb558e91947767a5261c7b2caad9bb25fa50c8aa0f152d0ca1a",
+  "initializer": "a244406bbdcf29facc7fec8440e54e320dc7d9629b77fb75427e4f4397c45b8b",
+  "web_container_id": "5add68f33bb1183b3c96e105e1820b4d18f7a2aa872b8315eb015b70dc49cb07",
+  "ingress_container_id": "50c25afc373971397c1491dd1e518d26fe0f7eb63b1939d089c21f35666c5310",
+  "web_image_id": "sha256:34343c038a382c427afebaf0f2d99aabd8b309c2d0db260d4206aa3bb15e7a44"
+}

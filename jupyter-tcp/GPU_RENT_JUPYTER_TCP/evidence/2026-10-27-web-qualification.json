@@ -1,0 +1,45 @@
+{
+  "kind": "web-image-only",
+  "image_id": "sha256:50994685320c226b107d913780f300bf2cb5816963f307c2322a394dacaa4485",
+  "passed": true,
+  "namespace": "webimg-00132693a4034179921035987468b993",
+  "container_id": "640df37b5c0c80706ccdfc6f684430e6d2fc19c116ef2b3f81f528e0f85efd42",
+  "probe": {
+    "uid": 10001,
+    "gid": 10001,
+    "docker_installed": false,
+    "docker_socket": false,
+    "ip_forward": "0",
+    "setid_files": [],
+    "tools": [],
+    "sqlite_version": "3.46.1",
+    "readiness_sha256": "62e870a11e9e65d3bd9881d9e7b4154078ec38e9154444b27991b07a325c5c76",
+    "private_directories": {
+      "/state": 448,
+      "/secrets": 448
+    },
+    "serve_sha256": "6c24fb268061d700904acccd480db6c5e9c42be23bb4490266232218d946bc9e",
+    "security": {
+      "CapEff": "0000000000000000",
+      "CapPrm": "0000000000000000",
+      "CapBnd": "0000000000000000",
+      "CapAmb": "0000000000000000",
+      "NoNewPrivs": "1",
+      "Seccomp": "2"
+    }
+  },
+  "terminated": {
+    "Status": "exited",
+    "Running": false,
+    "Paused": false,
+    "Restarting": false,
+    "OOMKilled": false,
+    "Dead": false,
+    "Pid": 0,
+    "ExitCode": 0,
+    "Error": "",
+    "StartedAt": "2026-10-27T09:50:31.643441213Z",
+    "FinishedAt": "2026-10-27T09:50:32.821997065Z"
+  },
+  "retained_container": "640df37b5c0c80706ccdfc6f684430e6d2fc19c116ef2b3f81f528e0f85efd42"
+}

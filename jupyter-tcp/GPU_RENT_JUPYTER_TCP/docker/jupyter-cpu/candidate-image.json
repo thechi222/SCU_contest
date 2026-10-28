@@ -1,0 +1,17 @@
+{
+  "format": "gpu-rent-CANDIDATE-image-v1",
+  "profile": "jupyter-cpu-v1",
+  "image_id": "sha256:7ea7395c6c019ecc72b452a3bef30c443dd5518f876f3a56df47869daf2f93be",
+  "packages": {
+    "jupyterlab": "4.6.4",
+    "jupyter_server": "2.21.1",
+    "ipykernel": "7.4.0"
+  },
+  "seccomp_sha256": "01536f1d1df938ae611eba20d6349e0de7a99b6ecdee1549427a0b01b8301e28",
+  "source_sha256": "e5a7b0ef2b4665d1d2243281a71e98770270912c08d540fa5b3cd339d007af63",
+  "audit": {
+    "python": "no-known-vulnerabilities",
+    "os": "BLOCKED-scout-login-required"
+  },
+  "approved_for_rentals": false
+}

@@ -1,0 +1,10 @@
+{
+  "scope": "real TLS HTTP/proxy WS; not a browser UI test",
+  "status": "BLOCKED",
+  "states": [],
+  "rental_ready": false,
+  "resource_deletion": false,
+  "stage": "preflight",
+  "error_type": "ValueError",
+  "reason": "Separate watchdog did not become live"
+}

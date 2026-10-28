@@ -1,0 +1,26 @@
+....E.
+======================================================================
+ERROR: test_unavailable_engine_is_blocked_with_a_retained_summary (tools.test_validation_cleanup.ValidationCleanupTests.test_unavailable_engine_is_blocked_with_a_retained_summary)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\user\Documents\Codex\2026-10-28\readme-jupyter-cpu-md-phase5-resumed\outputs\GPU_RENT_JUPYTER_TCP\tools\test_validation_cleanup.py", line 70, in test_unavailable_engine_is_blocked_with_a_retained_summary
+    self.assertEqual(main(),2)
+                     ~~~~^^
+  File "C:\Users\user\Documents\Codex\2026-10-28\readme-jupyter-cpu-md-phase5-resumed\outputs\GPU_RENT_JUPYTER_TCP\tools\verify_jupyter_network.py", line 66, in main
+    client=docker.from_env(timeout=25)
+  File "C:\Users\user\AppData\Local\Programs\Python\Python313\Lib\unittest\mock.py", line 1169, in __call__
+    return self._mock_call(*args, **kwargs)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "C:\Users\user\AppData\Local\Programs\Python\Python313\Lib\unittest\mock.py", line 1173, in _mock_call
+    return self._execute_mock_call(*args, **kwargs)
+           ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "C:\Users\user\AppData\Local\Programs\Python\Python313\Lib\unittest\mock.py", line 1228, in _execute_mock_call
+    raise effect
+OSError: Engine unavailable
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.234s
+
+FAILED (errors=1)
+Found 6 test(s).
+System check identified no issues (0 silenced).

@@ -1,0 +1,6 @@
+{"event": "started", "pid": 9, "start": 485198}
+{"event": "identity", "init": "/usr/sbin/docker-init", "init_sha256": "f17d5b17245e589a39aceabecb57ac05c56460f66955dd79bf21f63fcc8edcaf", "init_uids": [65532, 65532, 65532, 65532], "pid": 9, "start": 485198, "uid": 65532}
+{"attempts": 2, "event": "frozen", "pid": 9, "processes": [{"pid": 8, "start": 485175, "state": "T", "uids": [65532, 65532, 65532, 65532]}], "start": 485198, "time_ns": 4852162783165}
+{"after": "b'\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\xda'", "after_paths": ["counter", "sentinel.bin"], "before": "b'\\x00\\x00\\x00\\x00\\x00\\x00\\x00:'", "before_paths": ["counter", "sentinel.bin"], "equal": false, "event": "hold", "processes": [{"pid": 8, "start": 485175, "state": "S", "uids": [65532, 65532, 65532, 65532]}], "seconds": 1.5}
+{"bytes": 10240, "data_bytes": 4124, "event": "archive", "inodes": 3, "manifest": {"counter": {"sha256": "43025b46afe61bc601c489cf3c7e449a3ccfb4c2b798553f0a06642b9e260b6d", "size": 8}, "sentinel.bin": {"sha256": "d0cab93360825efb70705fd1076714a49657ca2624f5767a7b3be7760e3547b2", "size": 4116}}, "sha256": "b596aef4fcf5053131f3c72960db4b131f95e91a5604d4cb9b12004142b55e21"}
+{"event": "resumed", "failed": [], "preserved": [], "resumed": [[8, 485175]]}

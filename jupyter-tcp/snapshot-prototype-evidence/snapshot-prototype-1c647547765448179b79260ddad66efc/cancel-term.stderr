@@ -1,0 +1,12 @@
+{"event": "started", "pid": 230, "start": 484409}
+{"event": "identity", "init": "/usr/sbin/docker-init", "init_sha256": "f17d5b17245e589a39aceabecb57ac05c56460f66955dd79bf21f63fcc8edcaf", "init_uids": [65532, 65532, 65532, 65532], "pid": 230, "start": 484409, "uid": 65532}
+{"attempts": 2, "event": "frozen", "pid": 230, "processes": [{"pid": 7, "start": 483687, "state": "T", "uids": [65532, 65532, 65532, 65532]}], "start": 484409, "time_ns": 4844249812458}
+{"event": "error", "message": "helper cancellation signal", "type": "InterruptedError"}
+{"event": "resumed", "failed": [], "preserved": [], "resumed": [[7, 483687]]}
+Traceback (most recent call last):
+  File "<string>", line 195, in <module>
+    time.sleep(HOLD)
+    ~~~~~~~~~~^^^^^^
+  File "<string>", line 185, in cancel
+    raise InterruptedError("helper cancellation signal")
+InterruptedError: helper cancellation signal

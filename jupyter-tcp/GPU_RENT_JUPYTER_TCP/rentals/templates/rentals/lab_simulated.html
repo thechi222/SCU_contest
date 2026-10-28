@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <title>模擬 JupyterLab 入口</title>
+</head>
+<body>
+    <h1>模擬 JupyterLab 入口</h1>
+    <p>租借 #{{ rental.id }} 已在 Fake 執行器中標記為可使用。</p>
+    <p>這是模擬狀態，沒有啟動真正的 JupyterLab 或 GPU 容器。</p>
+    <a href="{% url 'rentals:detail' rental.id %}">返回租借資訊</a>
+</body>
+</html>

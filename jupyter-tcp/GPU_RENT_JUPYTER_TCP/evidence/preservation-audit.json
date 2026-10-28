@@ -1,0 +1,9 @@
+{
+  "database_path": "C:\\Users\\user\\Desktop\\GPU_RENT\\db.sqlite3",
+  "database_sha256": "db18bbc225da11cccb6cd2e468e3b19c7e5bf60abde8bc69e4e7018d83256125",
+  "database_bytes": 172032,
+  "expected_prior_sha256": "db18bbc225da11cccb6cd2e468e3b19c7e5bf60abde8bc69e4e7018d83256125",
+  "baseline_python_files": 54,
+  "same_count": 54,
+  "different_or_missing": []
+}

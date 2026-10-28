@@ -1,0 +1,1 @@
+{"passed": false, "status": "BLOCKED", "error_type": "ValueError", "reason": "BLOCKED: exact tmpfs snapshot qualification is required; snapshot revision awaits approval/integration"}

@@ -1,0 +1,165 @@
+{
+  "scope": "real TLS HTTP/proxy WS; not a browser UI test",
+  "status": "FAIL",
+  "states": [
+    "queued",
+    "starting",
+    "ready",
+    "stopping",
+    "ended"
+  ],
+  "rental_ready": true,
+  "resource_deletion": false,
+  "rental_id": 1,
+  "second_owner_denied": true,
+  "kernel_proof": {
+    "python_executed": true,
+    "file_roundtrip": true,
+    "security": {
+      "uid": 65532,
+      "gid": 65532,
+      "euid": 65532,
+      "egid": 65532,
+      "Seccomp": 2,
+      "NoNewPrivs": 1,
+      "CapEff": 0,
+      "CapPrm": 0,
+      "CapBnd": 0,
+      "CapAmb": 0,
+      "workspace_bytes": 67108864,
+      "workspace_inodes": 8192,
+      "workspace_uid": 65532,
+      "workspace_mode": 448,
+      "no_default_route": true,
+      "egress_denied": true
+    },
+    "nonce_sha256": "2d8d5612b6d76f157df68e70dc55a10a0e4bf4cce970b90f34e00389ee94b3e6",
+    "binary_websocket": true,
+    "binary_buffers_roundtrip": true,
+    "binary_nonce_sha256": "d1dccb6db64870771a19d67db90a173e662924931589801f7d86290b7273e238"
+  },
+  "management_routes_denied": true,
+  "revocation": {
+    "logout_ws": {
+      "closed": true,
+      "seconds": 0.9507204999681562,
+      "close_code": 4403,
+      "kernel_id": "b684e37a-e9dc-4f04-8523-c21812499689",
+      "trigger_monotonic": 1124472.9326528
+    },
+    "logout_long_http": {
+      "closed": true,
+      "received_bytes": 15335424,
+      "expected_full_bytes": 50331648,
+      "seconds": 1.0282865997869521
+    },
+    "password_change_ws": {
+      "closed": true,
+      "seconds": 1.9438330999109894,
+      "close_code": 4403,
+      "kernel_id": "e482e301-1262-491b-be60-f527c046bfd8",
+      "trigger_monotonic": 1124476.9033299
+    },
+    "generation_ws": {
+      "closed": true,
+      "seconds": 0.9624473999720067,
+      "close_code": 4403,
+      "kernel_id": "7fdf4f2d-a831-4692-b3c3-4c6fce938d7d",
+      "trigger_monotonic": 1124480.7489814
+    },
+    "expiry_ws": {
+      "closed": true,
+      "seconds": 1.9735505999997258,
+      "close_code": 4403,
+      "kernel_id": "dc3b71ea-0336-4eb4-a7b0-8a36171c867b",
+      "trigger_monotonic": 1124483.7504391
+    }
+  },
+  "container_id": "f7b6fc158bb209d9ae976bbbd3197697a800a4fc18ac8f7fa0952789d39e5f35",
+  "container_name": "gpu-rent-nb-26dc5cb8806448bdac97b3419360cd70-1",
+  "security_evidence": {
+    "profile": "jupyter-cpu-v1",
+    "container_id": "f7b6fc158bb209d9ae976bbbd3197697a800a4fc18ac8f7fa0952789d39e5f35",
+    "runtime_id": "7d6f28c917c44b7792a9144ba07ee0ef",
+    "image_id": "sha256:c0d293a63f3aa87d9f5160e803b21b633509205c450087805b4b675f938f74cd",
+    "source_sha256": "29b9eb9be4274d14a22b6f6992ce907e8c9a7c7d647c29df30dfb45fd2e0460f",
+    "namespace": "nb-26dc5cb8806448bdac97b3419360cd70",
+    "upstream": "192.168.80.2",
+    "network_id": "c5a9bc61af9501a6d494aa17637577eaacf738e1550fe4cb308ea3b06c206524",
+    "security": {
+      "uid": 65532,
+      "gid": 65532,
+      "euid": 65532,
+      "egid": 65532,
+      "Seccomp": 2,
+      "NoNewPrivs": 1,
+      "CapEff": 0,
+      "CapPrm": 0,
+      "CapBnd": 0,
+      "CapAmb": 0,
+      "workspace_bytes": 67108864,
+      "workspace_inodes": 8192,
+      "workspace_uid": 65532,
+      "workspace_mode": 448,
+      "no_default_route": true,
+      "egress_denied": true
+    },
+    "observed_at": 1793167301.4619584
+  },
+  "terminated": {
+    "Status": "exited",
+    "Running": false,
+    "Paused": false,
+    "Restarting": false,
+    "OOMKilled": false,
+    "Dead": false,
+    "Pid": 0,
+    "ExitCode": 0,
+    "Error": "",
+    "StartedAt": "2026-10-28T06:01:20.675434679Z",
+    "FinishedAt": "2026-10-28T06:01:45.646663251Z",
+    "Health": {
+      "Status": "unhealthy",
+      "FailingStreak": 0,
+      "Log": [
+        {
+          "Start": "2026-10-28T06:01:33.311202377Z",
+          "End": "2026-10-28T06:01:34.416366324Z",
+          "ExitCode": 0,
+          "Output": "{\"ok\": true}\n"
+        },
+        {
+          "Start": "2026-10-28T06:01:36.418475977Z",
+          "End": "2026-10-28T06:01:36.893162482Z",
+          "ExitCode": 0,
+          "Output": "{\"ok\": true}\n"
+        },
+        {
+          "Start": "2026-10-28T06:01:38.894486443Z",
+          "End": "2026-10-28T06:01:39.560869475Z",
+          "ExitCode": 0,
+          "Output": "{\"ok\": true}\n"
+        },
+        {
+          "Start": "2026-10-28T06:01:41.563079578Z",
+          "End": "2026-10-28T06:01:42.22553003Z",
+          "ExitCode": 0,
+          "Output": "{\"ok\": true}\n"
+        },
+        {
+          "Start": "2026-10-28T06:01:44.227039085Z",
+          "End": "2026-10-28T06:01:44.607952863Z",
+          "ExitCode": 0,
+          "Output": "{\"ok\": true}\n"
+        }
+      ]
+    }
+  },
+  "stage": "forced_expiry_and_confirmed_stop",
+  "error_type": "KeyError",
+  "retained_worker_pids": [
+    11024,
+    38232
+  ],
+  "recovery": "Keep watchdog running; inspect this new namespace. No container was removed."
+}

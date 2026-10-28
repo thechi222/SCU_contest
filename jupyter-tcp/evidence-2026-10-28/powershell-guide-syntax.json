@@ -1,0 +1,7 @@
+{
+  "status": "PASS",
+  "parsed_blocks": 8,
+  "executed_commands": false,
+  "method": "System.Management.Automation.Language.Parser.ParseInput",
+  "guide_sha256": "0aa32d6d357a7bee4b8d473db63ce8175d58e6a300332f341814e2883e99f338"
+}

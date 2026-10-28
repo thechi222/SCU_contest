@@ -1,0 +1,6 @@
+Django==5.2.18
+aiohttp==3.14.5
+uvicorn==0.54.0
+websockets==17.3
+h11==0.16.0
+cryptography==50.0.2

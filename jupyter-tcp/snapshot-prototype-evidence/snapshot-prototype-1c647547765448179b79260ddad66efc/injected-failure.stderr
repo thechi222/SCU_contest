@@ -1,0 +1,10 @@
+{"event": "started", "pid": 212, "start": 484334}
+{"event": "identity", "init": "/usr/sbin/docker-init", "init_sha256": "f17d5b17245e589a39aceabecb57ac05c56460f66955dd79bf21f63fcc8edcaf", "init_uids": [65532, 65532, 65532, 65532], "pid": 212, "start": 484334, "uid": 65532}
+{"attempts": 2, "event": "frozen", "pid": 212, "processes": [{"pid": 7, "start": 483687, "state": "T", "uids": [65532, 65532, 65532, 65532]}], "start": 484334, "time_ns": 4843497030777}
+{"after": "b'\\x00\\x00\\x00\\x00\\x00\\x00\\x02\\xe4'", "after_paths": ["counter", "sentinel.bin"], "before": "b'\\x00\\x00\\x00\\x00\\x00\\x00\\x02\\xe4'", "before_paths": ["counter", "sentinel.bin"], "equal": true, "event": "hold", "processes": [{"pid": 7, "start": 483687, "state": "T", "uids": [65532, 65532, 65532, 65532]}], "seconds": 0.35}
+{"event": "error", "message": "fixed diagnostic failure after freeze", "type": "RuntimeError"}
+{"event": "resumed", "failed": [], "preserved": [], "resumed": [[7, 483687]]}
+Traceback (most recent call last):
+  File "<string>", line 201, in <module>
+    raise RuntimeError("fixed diagnostic failure after freeze")
+RuntimeError: fixed diagnostic failure after freeze

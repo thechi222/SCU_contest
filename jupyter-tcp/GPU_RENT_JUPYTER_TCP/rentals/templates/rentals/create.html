@@ -1,0 +1,29 @@
+
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <title>GPU 租借平台</title>
+</head>
+<body>
+
+    <h1>算力接力站</h1>
+
+    <h2>建立 GPU 租借</h2>
+
+    <p>目前使用者：{{ request.user.username }}</p>
+
+    <form method="POST">
+
+        {% csrf_token %}
+
+        {{ form.as_p }}
+
+        <button type="submit">
+            建立租借申請
+        </button>
+
+    </form>
+
+</body>
+</html>

@@ -1,0 +1,16 @@
+{"event": "started", "pid": 128, "start": 484067}
+{"event": "identity", "init": "/usr/sbin/docker-init", "init_sha256": "f17d5b17245e589a39aceabecb57ac05c56460f66955dd79bf21f63fcc8edcaf", "init_uids": [65532, 65532, 65532, 65532], "pid": 128, "start": 484067, "uid": 65532}
+{"attempts": 2, "event": "frozen", "pid": 128, "processes": [{"pid": 7, "start": 483687, "state": "T", "uids": [65532, 65532, 65532, 65532]}], "start": 484067, "time_ns": 4840824163359}
+{"after": "b'\\x00\\x00\\x00\\x00\\x00\\x00\\x01\\xc2'", "after_paths": ["colon:name", "counter", "sentinel.bin"], "before": "b'\\x00\\x00\\x00\\x00\\x00\\x00\\x01\\xc2'", "before_paths": ["colon:name", "counter", "sentinel.bin"], "equal": true, "event": "hold", "processes": [{"pid": 7, "start": 483687, "state": "T", "uids": [65532, 65532, 65532, 65532]}], "seconds": 0.35}
+{"event": "error", "message": "unsafe or prototype USTAR path limit", "type": "ValueError"}
+{"event": "resumed", "failed": [], "preserved": [], "resumed": [[7, 483687]]}
+Traceback (most recent call last):
+  File "<string>", line 202, in <module>
+    raw, manifest, counters = collect()
+                              ~~~~~~~^^
+  File "<string>", line 178, in collect
+    walk(root, "", 0)
+    ~~~~^^^^^^^^^^^^^
+  File "<string>", line 137, in walk
+    raise ValueError("unsafe or prototype USTAR path limit")
+ValueError: unsafe or prototype USTAR path limit

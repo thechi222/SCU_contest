@@ -1,0 +1,2 @@
+-r requirements-web.in
+docker==7.1.0

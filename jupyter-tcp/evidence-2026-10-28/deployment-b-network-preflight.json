@@ -1,0 +1,287 @@
+{
+  "status": "PASS",
+  "scope": "fresh-E2E-Web-ingress-before-policy",
+  "prior_controlled_network_evidence": "C:\\Users\\user\\Documents\\Codex\\2026-10-28\\readme-jupyter-cpu-md-phase5-resumed\\work\\ingress-implementation\\network-boundaries-01\\summary.json",
+  "ingress_host_control": [
+    {
+      "address": "192.168.65.254",
+      "port": 52013,
+      "proof": "47646d9e5c35535ab0dd37fdc10958120b3a2a0764dacd18",
+      "connected": true,
+      "proof_matched": true
+    }
+  ],
+  "web_host_negative": [
+    {
+      "address": "192.168.65.254",
+      "port": 52013,
+      "proof": "47646d9e5c35535ab0dd37fdc10958120b3a2a0764dacd18",
+      "connected": false,
+      "proof_matched": false,
+      "error_type": "OSError"
+    }
+  ],
+  "docker_endpoints": {
+    "ingress": [
+      {
+        "address": "172.17.0.1",
+        "port": 2375,
+        "connected": false,
+        "proof_matched": false,
+        "error_type": "ConnectionRefusedError"
+      },
+      {
+        "address": "172.17.0.1",
+        "port": 2376,
+        "connected": false,
+        "proof_matched": false,
+        "error_type": "ConnectionRefusedError"
+      },
+      {
+        "address": "172.30.0.1",
+        "port": 2375,
+        "connected": false,
+        "proof_matched": false,
+        "error_type": "ConnectionRefusedError"
+      },
+      {
+        "address": "172.30.0.1",
+        "port": 2376,
+        "connected": false,
+        "proof_matched": false,
+        "error_type": "ConnectionRefusedError"
+      },
+      {
+        "address": "192.168.0.52",
+        "port": 2375,
+        "connected": false,
+        "proof_matched": false,
+        "error_type": "TimeoutError"
+      },
+      {
+        "address": "192.168.0.52",
+        "port": 2376,
+        "connected": false,
+        "proof_matched": false,
+        "error_type": "TimeoutError"
+      },
+      {
+        "address": "192.168.110.1",
+        "port": 2375,
+        "connected": false,
+        "proof_matched": false,
+        "error_type": "TimeoutError"
+      },
+      {
+        "address": "192.168.110.1",
+        "port": 2376,
+        "connected": false,
+        "proof_matched": false,
+        "error_type": "TimeoutError"
+      },
+      {
+        "address": "192.168.129.1",
+        "port": 2375,
+        "connected": false,
+        "proof_matched": false,
+        "error_type": "TimeoutError"
+      },
+      {
+        "address": "192.168.129.1",
+        "port": 2376,
+        "connected": false,
+        "proof_matched": false,
+        "error_type": "TimeoutError"
+      },
+      {
+        "address": "192.168.32.1",
+        "port": 2375,
+        "connected": false,
+        "proof_matched": false,
+        "error_type": "ConnectionRefusedError"
+      },
+      {
+        "address": "192.168.32.1",
+        "port": 2376,
+        "connected": false,
+        "proof_matched": false,
+        "error_type": "ConnectionRefusedError"
+      },
+      {
+        "address": "192.168.65.1",
+        "port": 2375,
+        "connected": false,
+        "proof_matched": false,
+        "error_type": "TimeoutError"
+      },
+      {
+        "address": "192.168.65.1",
+        "port": 2376,
+        "connected": false,
+        "proof_matched": false,
+        "error_type": "TimeoutError"
+      },
+      {
+        "address": "192.168.65.254",
+        "port": 2375,
+        "connected": false,
+        "proof_matched": false,
+        "error_type": "ConnectionRefusedError"
+      },
+      {
+        "address": "192.168.65.254",
+        "port": 2376,
+        "connected": false,
+        "proof_matched": false,
+        "error_type": "ConnectionRefusedError"
+      },
+      {
+        "address": "192.168.32.1",
+        "port": 2375,
+        "connected": false,
+        "proof_matched": false,
+        "error_type": "ConnectionRefusedError"
+      },
+      {
+        "address": "192.168.32.1",
+        "port": 2376,
+        "connected": false,
+        "proof_matched": false,
+        "error_type": "ConnectionRefusedError"
+      }
+    ],
+    "web": [
+      {
+        "address": "172.17.0.1",
+        "port": 2375,
+        "connected": false,
+        "proof_matched": false,
+        "error_type": "OSError"
+      },
+      {
+        "address": "172.17.0.1",
+        "port": 2376,
+        "connected": false,
+        "proof_matched": false,
+        "error_type": "OSError"
+      },
+      {
+        "address": "172.30.0.1",
+        "port": 2375,
+        "connected": false,
+        "proof_matched": false,
+        "error_type": "OSError"
+      },
+      {
+        "address": "172.30.0.1",
+        "port": 2376,
+        "connected": false,
+        "proof_matched": false,
+        "error_type": "OSError"
+      },
+      {
+        "address": "192.168.0.52",
+        "port": 2375,
+        "connected": false,
+        "proof_matched": false,
+        "error_type": "OSError"
+      },
+      {
+        "address": "192.168.0.52",
+        "port": 2376,
+        "connected": false,
+        "proof_matched": false,
+        "error_type": "OSError"
+      },
+      {
+        "address": "192.168.110.1",
+        "port": 2375,
+        "connected": false,
+        "proof_matched": false,
+        "error_type": "OSError"
+      },
+      {
+        "address": "192.168.110.1",
+        "port": 2376,
+        "connected": false,
+        "proof_matched": false,
+        "error_type": "OSError"
+      },
+      {
+        "address": "192.168.129.1",
+        "port": 2375,
+        "connected": false,
+        "proof_matched": false,
+        "error_type": "OSError"
+      },
+      {
+        "address": "192.168.129.1",
+        "port": 2376,
+        "connected": false,
+        "proof_matched": false,
+        "error_type": "OSError"
+      },
+      {
+        "address": "192.168.32.1",
+        "port": 2375,
+        "connected": false,
+        "proof_matched": false,
+        "error_type": "OSError"
+      },
+      {
+        "address": "192.168.32.1",
+        "port": 2376,
+        "connected": false,
+        "proof_matched": false,
+        "error_type": "OSError"
+      },
+      {
+        "address": "192.168.65.1",
+        "port": 2375,
+        "connected": false,
+        "proof_matched": false,
+        "error_type": "OSError"
+      },
+      {
+        "address": "192.168.65.1",
+        "port": 2376,
+        "connected": false,
+        "proof_matched": false,
+        "error_type": "OSError"
+      },
+      {
+        "address": "192.168.65.254",
+        "port": 2375,
+        "connected": false,
+        "proof_matched": false,
+        "error_type": "OSError"
+      },
+      {
+        "address": "192.168.65.254",
+        "port": 2376,
+        "connected": false,
+        "proof_matched": false,
+        "error_type": "OSError"
+      },
+      {
+        "address": "192.168.32.1",
+        "port": 2375,
+        "connected": false,
+        "proof_matched": false,
+        "error_type": "OSError"
+      },
+      {
+        "address": "192.168.32.1",
+        "port": 2376,
+        "connected": false,
+        "proof_matched": false,
+        "error_type": "OSError"
+      }
+    ]
+  },
+  "web_container_id": "5add68f33bb1183b3c96e105e1820b4d18f7a2aa872b8315eb015b70dc49cb07",
+  "ingress_container_id": "50c25afc373971397c1491dd1e518d26fe0f7eb63b1939d089c21f35666c5310",
+  "not_run": [
+    "independent LAN source and controlled second LAN host"
+  ]
+}

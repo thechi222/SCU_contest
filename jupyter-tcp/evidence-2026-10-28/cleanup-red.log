@@ -1,0 +1,19 @@
+E
+======================================================================
+ERROR: test_validation_cleanup (unittest.loader._FailedTest.test_validation_cleanup)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: test_validation_cleanup
+Traceback (most recent call last):
+  File "C:\Users\user\AppData\Local\Programs\Python\Python313\Lib\unittest\loader.py", line 137, in loadTestsFromName
+    module = __import__(module_name)
+  File "C:\Users\user\Documents\Codex\2026-10-28\readme-jupyter-cpu-md-phase5-resumed\outputs\GPU_RENT_JUPYTER_TCP\tools\test_validation_cleanup.py", line 6, in <module>
+    from tools.jupyter_validation_cleanup import confirm_fixture_stops, may_terminate_workers
+ModuleNotFoundError: No module named 'tools.jupyter_validation_cleanup'
+
+
+----------------------------------------------------------------------
+Ran 1 test in 0.000s
+
+FAILED (errors=1)
+Found 1 test(s).
+System check identified no issues (0 silenced).

@@ -1,0 +1,9 @@
+{
+  "status": "PASS",
+  "roundtrip_tar_zip_contents": true,
+  "rejection_recovery_cases": 8,
+  "timer_T_T_counter_changed": true,
+  "retained_stopped_containers": 9,
+  "source_and_executed_versions_verified": true,
+  "overall_snapshot_qualification": "BLOCKED"
+}

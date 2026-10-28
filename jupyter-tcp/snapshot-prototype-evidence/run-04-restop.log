@@ -1,0 +1,1 @@
+{"status": "BLOCKED", "evidence": "C:\\Users\\user\\Documents\\Codex\\2026-10-28\\readme-jupyter-cpu-md-phase5-resumed\\work\\snapshot-prototype\\snapshot-prototype-3de28d197f9a413b8cc7c53baaa36886\\evidence.json", "cases": {"timer-sigcont-write-restop": "FAIL: same-UID POSIX SIGCONT timer writes between two all-T inventories and re-stops"}}

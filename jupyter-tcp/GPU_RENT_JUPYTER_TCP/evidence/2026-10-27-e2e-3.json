@@ -1,0 +1,9 @@
+{
+  "scope": "real TLS HTTP/proxy WS; not a browser UI test",
+  "status": "FAIL",
+  "states": [],
+  "rental_ready": false,
+  "resource_deletion": false,
+  "stage": "watchdog_and_policy",
+  "error_type": "ValueError"
+}

@@ -1,0 +1,10 @@
+{
+  "scope": "real TLS HTTP/proxy WS; not a browser UI test",
+  "status": "BLOCKED",
+  "states": [],
+  "rental_ready": false,
+  "resource_deletion": false,
+  "stage": "preflight",
+  "error_type": "ValueError",
+  "reason": "Jupyter deployment requires Linux Docker Engine >=28.0.0; no override"
+}

@@ -1,0 +1,25 @@
+# Keep private installations outside this delivery.
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.env
+.env.*
+!.env.example
+*.db
+*.db-*
+*.sqlite*
+*.key
+*.pem
+*.pfx
+*.p12
+*.crt
+*.cer
+*.zip
+*.tar
+*.tar.gz
+.pytest_cache/
+node_modules/
+private-test-runs/
+secrets/
+host-ca/

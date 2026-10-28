@@ -1,0 +1,27 @@
+{
+  "checks": [
+    {
+      "command": [
+        "check"
+      ],
+      "exit_code": 0,
+      "output": "System check identified no issues (0 silenced).\n"
+    },
+    {
+      "command": [
+        "makemigrations",
+        "--check",
+        "--dry-run"
+      ],
+      "exit_code": 0,
+      "output": "No changes detected\n"
+    }
+  ],
+  "preservation": {
+    "database_sha256": "db18bbc225da11cccb6cd2e468e3b19c7e5bf60abde8bc69e4e7018d83256125",
+    "database_bytes": 172032,
+    "original_python_files": 54,
+    "unchanged_python_files": 54,
+    "different_or_missing": []
+  }
+}

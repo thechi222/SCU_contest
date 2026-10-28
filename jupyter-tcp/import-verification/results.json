@@ -1,0 +1,32 @@
+{
+  "date": "2026-10-28",
+  "jupyter": {
+    "discovered": 151,
+    "passed": 151,
+    "skipped": 0,
+    "duration_seconds": 17.018,
+    "exit_code": 0
+  },
+  "legacy_settings_discovery": {
+    "discovered": 227,
+    "passed": 192,
+    "skipped": 35,
+    "duration_seconds": 37.3,
+    "exit_code": 0
+  },
+  "docker_live": "NOT RUN",
+  "gpu": "NOT RUN",
+  "browser": "NOT RUN",
+  "cross_network": "NOT RUN",
+  "platform_e2e": "NOT RUN this import; historical FAIL retained",
+  "logs": [
+    {
+      "file": "jupyter-151.log",
+      "sha256": "604e2b96b64df283ccade31ce517bd30560b16145a50f33d75af3d81fe644c1f"
+    },
+    {
+      "file": "legacy-227.log",
+      "sha256": "b87d2cf981413f139ad29b2356d5954e05dabc9e257e61f83e2d8216b103e413"
+    }
+  ]
+}

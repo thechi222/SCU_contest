@@ -1,0 +1,3 @@
+{"event": "started", "pid": 8, "start": 485431}
+{"event": "identity", "init": "/usr/sbin/docker-init", "init_sha256": "f17d5b17245e589a39aceabecb57ac05c56460f66955dd79bf21f63fcc8edcaf", "init_uids": [65532, 65532, 65532, 65532], "pid": 8, "start": 485431, "uid": 65532}
+{"attempts": 2, "event": "frozen", "pid": 8, "processes": [{"pid": 7, "start": 485408, "state": "T", "uids": [65532, 65532, 65532, 65532]}], "start": 485431, "time_ns": 4854483017913}

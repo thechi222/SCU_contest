@@ -1,0 +1,41 @@
+{
+  "image_upload": false,
+  "telemetry_disabled": true,
+  "images": {
+    "web": {
+      "image_id": "sha256:34343c038a382c427afebaf0f2d99aabd8b309c2d0db260d4206aa3bb15e7a44",
+      "scanner_exit_code": 1,
+      "counts": {
+        "CRITICAL": 0,
+        "HIGH": 44,
+        "MEDIUM": 58,
+        "LOW": 61,
+        "UNKNOWN": 1
+      },
+      "fixable": 0
+    },
+    "jupyter": {
+      "image_id": "sha256:c0d293a63f3aa87d9f5160e803b21b633509205c450087805b4b675f938f74cd",
+      "scanner_exit_code": 1,
+      "counts": {
+        "CRITICAL": 0,
+        "HIGH": 44,
+        "MEDIUM": 58,
+        "LOW": 61,
+        "UNKNOWN": 1
+      },
+      "fixable": 0
+    }
+  },
+  "python": {
+    "web": {
+      "exit_code": 0
+    },
+    "agent": {
+      "exit_code": 0
+    },
+    "jupyter": {
+      "exit_code": 0
+    }
+  }
+}

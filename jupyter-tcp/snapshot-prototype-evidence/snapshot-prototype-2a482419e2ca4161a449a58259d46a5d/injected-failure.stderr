@@ -1,0 +1,10 @@
+{"event": "started", "pid": 214, "start": 465655}
+{"event": "identity", "init": "/usr/sbin/docker-init", "init_sha256": "f17d5b17245e589a39aceabecb57ac05c56460f66955dd79bf21f63fcc8edcaf", "init_uids": [65532, 65532, 65532, 65532], "pid": 214, "start": 465655, "uid": 65532}
+{"attempts": 2, "event": "frozen", "pid": 214, "processes": [{"pid": 7, "start": 465016, "state": "T", "uids": [65532, 65532, 65532, 65532]}], "start": 465655, "time_ns": 4656712052309}
+{"after": "b'\\x00\\x00\\x00\\x00\\x00\\x00\\x02\\xd6'", "before": "b'\\x00\\x00\\x00\\x00\\x00\\x00\\x02\\xd6'", "equal": true, "event": "hold", "processes": [{"pid": 7, "start": 465016, "state": "T", "uids": [65532, 65532, 65532, 65532]}], "seconds": 0.35}
+{"event": "error", "message": "fixed diagnostic failure after freeze", "type": "RuntimeError"}
+{"event": "resumed", "failed": [], "preserved": [], "resumed": [[7, 465016]]}
+Traceback (most recent call last):
+  File "<string>", line 199, in <module>
+    raise RuntimeError("fixed diagnostic failure after freeze")
+RuntimeError: fixed diagnostic failure after freeze

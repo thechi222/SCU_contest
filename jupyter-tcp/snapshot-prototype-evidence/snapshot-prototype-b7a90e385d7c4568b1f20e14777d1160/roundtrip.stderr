@@ -1,0 +1,10 @@
+{"event": "started", "pid": 14, "start": 458584}
+{"event": "error", "message": "PID1 is not expected immutable docker-init", "type": "RuntimeError"}
+{"event": "resumed", "failed": [], "preserved": [], "resumed": []}
+Traceback (most recent call last):
+  File "<string>", line 191, in <module>
+    freeze()
+    ~~~~~~^^
+  File "<string>", line 72, in freeze
+    raise RuntimeError("PID1 is not expected immutable docker-init")
+RuntimeError: PID1 is not expected immutable docker-init

@@ -1,0 +1,40 @@
+{
+  "status": "ROOT_CAUSE_CONFIRMED",
+  "scope": "new-network-none-tmpfs-archive-diagnosis",
+  "namespace": "archive-proof-c298c364c0b447d0ad7f71369392232f",
+  "container_id": "4d590a9dba384f118ccd6074c1e032e75ca34811ece38adddcf2c62a127d9127",
+  "inside_before_sha256": "3fac09c7deb6b228205eb8bebf9c6261bda9c51017afd06a4a76cd335fd6f585",
+  "rootfs_control": [
+    {
+      "name": "probe.py",
+      "size": 3009
+    }
+  ],
+  "tmpfs_running": [
+    {
+      "name": "workspace",
+      "size": 0
+    }
+  ],
+  "tmpfs_paused": [
+    {
+      "name": "workspace",
+      "size": 0
+    }
+  ],
+  "inside_after_sha256": "3fac09c7deb6b228205eb8bebf9c6261bda9c51017afd06a4a76cd335fd6f585",
+  "root_cause_confirmed": true,
+  "terminated": {
+    "Status": "exited",
+    "Running": false,
+    "Paused": false,
+    "Restarting": false,
+    "OOMKilled": false,
+    "Dead": false,
+    "Pid": 0,
+    "ExitCode": 137,
+    "Error": "",
+    "StartedAt": "2026-10-28T06:06:02.932033879Z",
+    "FinishedAt": "2026-10-28T06:06:06.834070995Z"
+  }
+}

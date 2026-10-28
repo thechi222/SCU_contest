@@ -1,0 +1,23 @@
+{
+  "format": "gpu-rent-approved-image-v1",
+  "profile": "jupyter-cpu-v1",
+  "image_id": "sha256:c0d293a63f3aa87d9f5160e803b21b633509205c450087805b4b675f938f74cd",
+  "packages": {
+    "jupyterlab": "4.6.4",
+    "jupyter_server": "2.21.1",
+    "ipykernel": "7.4.0"
+  },
+  "seccomp_sha256": "01536f1d1df938ae611eba20d6349e0de7a99b6ecdee1549427a0b01b8301e28",
+  "source_sha256": "29b9eb9be4274d14a22b6f6992ce907e8c9a7c7d647c29df30dfb45fd2e0460f",
+  "audit": {
+    "python": "pass",
+    "os": "pass"
+  },
+  "reviewed_at": "2026-10-27",
+  "scope": "local-loopback-CPU-development-only",
+  "os_disposition": "conditional risk review; raw scan exit1 is retained, not zero vulnerabilities",
+  "raw_os_scan_sha256": "aa1005544a74812b0af6df1b853cff912a06ef3f9f1dc260beb854334ba8007f",
+  "os_review": "docker/jupyter-cpu/OS_REVIEW_2026-10-27.md",
+  "independent_review": "evidence/2026-10-27-os-review.md",
+  "revision": "Exact UUID.nb.localhost Host/Origin for strict wildcard TLS; runtime/base/packages/security unchanged"
+}

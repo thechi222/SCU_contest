@@ -1,0 +1,27 @@
+{
+  "kind": "private-image-qualification",
+  "rental_ready": false,
+  "namespace": "img-743a0345031b4cc397137a4ad68ad95f",
+  "image_id": "sha256:86dbc4f1105490e3f9db79866e8699ddd430c26726c41d4a300145d637444afc",
+  "engine": "27.2.0",
+  "container_id": "e0eb5cf02e9e07f2cede56c43a15225f70d681ca2999c2ed9fdbf6f780e4e62a",
+  "passed": false,
+  "failed_stage": "provision",
+  "error_type": "APIError",
+  "engine_error": "container rootfs is marked read-only",
+  "redacted_runtime_log": "",
+  "terminated": {
+    "Status": "exited",
+    "Running": false,
+    "Paused": false,
+    "Restarting": false,
+    "OOMKilled": false,
+    "Dead": false,
+    "Pid": 0,
+    "ExitCode": 143,
+    "Error": "",
+    "StartedAt": "2026-10-23T07:24:16.38714312Z",
+    "FinishedAt": "2026-10-23T07:24:16.545777595Z"
+  },
+  "retained_container": "e0eb5cf02e9e07f2cede56c43a15225f70d681ca2999c2ed9fdbf6f780e4e62a"
+}

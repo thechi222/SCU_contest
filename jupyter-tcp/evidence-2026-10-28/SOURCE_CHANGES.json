@@ -1,0 +1,134 @@
+[
+  {
+    "path": "CHANGED_FILES.md",
+    "kind": "modified",
+    "old_sha256": "408b6124fc10ea3b08b496ee93740194aaffe174a1aec55ba2ee089c057a62e7",
+    "sha256": "aa109a89819cac34ce4626987df0213b637fa63d54cf3dce3cd762d19e5edbc3"
+  },
+  {
+    "path": "config/jupyter_urls.py",
+    "kind": "modified",
+    "old_sha256": "dc3e6977152d5ad1f9a344d1327dbc93dc6a24f9c33020ab70f0e0f35de0f15a",
+    "sha256": "6efbafa5ee73d3cb82809036fcf66160a6b081fa59424668314bb2d9395ecf2b"
+  },
+  {
+    "path": "docker/web/ingress.py",
+    "kind": "modified",
+    "old_sha256": "54a065e359d131306fb64dd6126d49e21aa61c7010dcd6e4a9190c4018e858cb",
+    "sha256": "63e55986c1c61c69d6df15ab182a3b9109463a4d696f100b8c07abb81dde0c5a"
+  },
+  {
+    "path": "docs/HTTP_INGRESS_REVISION.md",
+    "kind": "modified",
+    "old_sha256": "7f3d9c20e99c4ae20b5528473d0b1a3841b607be2517484e96c6c13150dbe0c4",
+    "sha256": "2c871d2cf9872f625d3ba597143a08c0d87c5438eb6ab07921f8fe5c8000ec02"
+  },
+  {
+    "path": "gpu_hosts/jupyter_executor.py",
+    "kind": "modified",
+    "old_sha256": "be7cbb5ab564b027c32d9d191a65df9da9ac868bbe9eceb1710e683e2e97ca44",
+    "sha256": "5efcdb2f7661ecbc08d4136419eecb4a16717a64753a39010f786ef220f8e6e8"
+  },
+  {
+    "path": "gpu_hosts/test_jupyter_executor.py",
+    "kind": "modified",
+    "old_sha256": "694e11c15f099420324445e96441301a282d6b78e0aa6dbdc7ae4cfa31e171b5",
+    "sha256": "3fc51612bfc99ad9d90a4ab10a362220cfcc0d6ba4fa16148e448f6c2a098166"
+  },
+  {
+    "path": "notebooks/test_router.py",
+    "kind": "modified",
+    "old_sha256": "5d91c2826d3c71d345777509b1da607c9cf531fc482a9fc83b49f8a2f05f99ed",
+    "sha256": "d0bb7ea53468e7bb2b2e16602052a796b4477c0f0867812e9f49400b838656a3"
+  },
+  {
+    "path": "notebooks/test_services.py",
+    "kind": "modified",
+    "old_sha256": "1e66faf43de4740061fc73665acc4d3ea3b3549c3cb26e1ad2eea5d974881908",
+    "sha256": "57dc0146eb92d7f59cfe891d98c76409c5cfc096e9464f59f43a101fd6eea4b4"
+  },
+  {
+    "path": "README_JUPYTER_CPU.md",
+    "kind": "modified",
+    "old_sha256": "9773492205be0c117a7c955228e8c4c33159e659cabc3253246e0dc27d447eb3",
+    "sha256": "123e49e14527a13faf0b4b25f7e8a2dbf0fc38952640251204ae9d7f83af2e81"
+  },
+  {
+    "path": "tools/jupyter_deploy.py",
+    "kind": "modified",
+    "old_sha256": "bb7d6b13f1f5274f197fdc9cce41b15611d857da7edd72b6cb16a99f83a208cc",
+    "sha256": "a1f768c3636f8c655672efe18a78955b69381d9aab1b6aa4cf43b487448a9c05"
+  },
+  {
+    "path": "tools/jupyter_e2e_checks.py",
+    "kind": "added",
+    "old_sha256": null,
+    "sha256": "4bf812f52023853ac5c6db98cfb30fde6449ebba0079203b01224804940a9136"
+  },
+  {
+    "path": "tools/jupyter_ingress.py",
+    "kind": "added",
+    "old_sha256": null,
+    "sha256": "d96921824a42dde3e5eaf6a674a94012add942c4ec2f1c46767e90aa2a2d1383"
+  },
+  {
+    "path": "tools/jupyter_validation_cleanup.py",
+    "kind": "added",
+    "old_sha256": null,
+    "sha256": "352fcd6baf70233154d933373a52b140b88ad2dec2702479e065aeed28fd6356"
+  },
+  {
+    "path": "tools/jupyter_ws_v1.py",
+    "kind": "added",
+    "old_sha256": null,
+    "sha256": "78e8f3c1737dfdbc376e3501cebcfe1947a59d2952c2959d6ea0c36e124adb19"
+  },
+  {
+    "path": "tools/run_jupyter_agent.py",
+    "kind": "modified",
+    "old_sha256": "da7caa24789e1a84124c72f934d5b8ef8cbc94a3150083e06a997a22fefb3e34",
+    "sha256": "2e972c4d3f0db88e24f04f16b39ce15ba516a6dda6e678db0ceac0e5831b82b3"
+  },
+  {
+    "path": "tools/run_jupyter_e2e.py",
+    "kind": "modified",
+    "old_sha256": "5be62fd33f9e522eca1cc4c8268da2840b4085a5572251840f1449fba7b8aed7",
+    "sha256": "3cb7fa0bd2afcf7a9f492bdd006cb629a59b643029ffa92a637b70f978597f8c"
+  },
+  {
+    "path": "tools/test_ingress.py",
+    "kind": "modified",
+    "old_sha256": "d22748a351cad4c7f903d76df8eb19fcc45c6da8ac5a54e4255898a1d8708e7b",
+    "sha256": "e7cbe72a12f8db8a446259ad4aa9857f5a416b36279e531e8408d42dd9101927"
+  },
+  {
+    "path": "tools/test_jupyter_e2e.py",
+    "kind": "modified",
+    "old_sha256": "755f6b8ddbbd6c9339137b14b103301864a6ce0c57c5a5edf8f59fab6b8f9298",
+    "sha256": "5ab13bf4b6c6bf4abe4d15e79e7ec17c7817d7eb49d873960fa6fd9c1614b17c"
+  },
+  {
+    "path": "tools/test_prepare_jupyter.py",
+    "kind": "modified",
+    "old_sha256": "4b8f386bf16390aa554fe36e8a70f4ddd5d544e986c76ea69259312a882bc89a",
+    "sha256": "8d20f9139192d811d82e67cdb2024179d50cc6efa8051d403824d58110338bdd"
+  },
+  {
+    "path": "tools/test_validation_cleanup.py",
+    "kind": "added",
+    "old_sha256": null,
+    "sha256": "3ddfd02e58593b15468c1ac595038880b0246e108ac760fbc13cc2dd53892060"
+  },
+  {
+    "path": "tools/verify_jupyter_network.py",
+    "kind": "added",
+    "old_sha256": null,
+    "sha256": "c8105b3d7ae4b6cb4cd6f94517466ded0502c8150b9cc9dec58bd04c6c629bd8"
+  },
+  {
+    "path": "SOURCE_SHA256.json",
+    "kind": "regenerated-manifest",
+    "old_sha256": "8c963b2071e3eca018baada08767db7492e9bab96152c125e1b2e2f7e01e1df1",
+    "sha256": "48b2927338aa88f39ae3d46bb1efcda77adc406a7ddcbd837b82dc6362014b5c"
+  }
+]

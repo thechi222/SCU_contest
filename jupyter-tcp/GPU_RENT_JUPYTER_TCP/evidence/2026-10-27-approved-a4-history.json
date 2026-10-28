@@ -1,0 +1,22 @@
+{
+  "format": "gpu-rent-approved-image-v1",
+  "profile": "jupyter-cpu-v1",
+  "image_id": "sha256:60fc7ce0298daf9d9c4e1e5139b3d4c4f23adec9530599c73c3752ad5cb050cf",
+  "packages": {
+    "jupyterlab": "4.6.4",
+    "jupyter_server": "2.21.1",
+    "ipykernel": "7.4.0"
+  },
+  "seccomp_sha256": "01536f1d1df938ae611eba20d6349e0de7a99b6ecdee1549427a0b01b8301e28",
+  "source_sha256": "4d7ee39ddc488d0acfda6729ca15dcc4ee7c89d2f8009af322a3260e1c7eee7f",
+  "audit": {
+    "python": "pass",
+    "os": "pass"
+  },
+  "reviewed_at": "2026-10-27",
+  "scope": "local-loopback-CPU-development-only",
+  "os_disposition": "conditional risk review; raw scan exit1 is retained, not zero vulnerabilities",
+  "raw_os_scan_sha256": "694165bc67417928d5ed7e239d5a6e6e7508fb8a01216be0f8e23e2af4b9bd68",
+  "os_review": "docker/jupyter-cpu/OS_REVIEW_2026-10-27.md",
+  "independent_review": "evidence/2026-10-27-os-review.md"
+}

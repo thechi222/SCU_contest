@@ -1,0 +1,25 @@
+Creating test database for alias 'default'...
+Destroying old test database for alias 'default'...
+....................Forbidden: /agent/hosts/1/heartbeat/
+........................................................
+----------------------------------------------------------------------
+Ran 76 tests in 82.163s
+
+OK
+Destroying test database for alias 'default'...
+Found 76 test(s).
+System check identified no issues (0 silenced).
+Requested stop for 1 rental(s).
+Assigned 0 rental(s).
+Assigned 1 rental(s).
+Requested stop for 1 rental(s).
+Assigned 0 rental(s).
+Requested stop for 1 rental(s).
+Requested stop for 0 rental(s).
+Assigned 1 rental(s).
+Assigned 0 rental(s).
+Assigned 1 rental(s).
+Requested stop for 1 rental(s).
+Retained stopped test container: 4298ea52c439b1475e348d10f60dffe796169c3b454cf6cd081fc463fbdc43ad (it-7b381084df53473792acf1feca6f4d2b)
+Retained stopped test container: 826a0c8670d7aecb6cca5c8a172dc7c2c11510535209643c720f55cc18aa9285 (it-93c2c9bba1e6459cbae510ffa3461487)
+Retained stopped test container: e379d6802fd6690b1f20feea5fe71c958ff9f1655b859c02eaab407ba8f2ab0b (it-10f9d3b895404223aded74b02f2f1c72)

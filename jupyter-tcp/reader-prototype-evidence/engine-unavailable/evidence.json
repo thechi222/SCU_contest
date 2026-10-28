@@ -1,0 +1,19 @@
+{
+  "status": "BLOCKED",
+  "scope": "readability-and-kernel-freeze-gate",
+  "run": "snapshot-reader-prototype-0ba81470f5124ab49e69ba741f7b0bed",
+  "containers": [],
+  "commands": [],
+  "stops": [],
+  "not_run": [
+    "archive/ZIP",
+    "timer adversarial cases",
+    "archive rejection cases",
+    "reader fault injection",
+    "formal integration"
+  ],
+  "production_changed": false,
+  "reason": "Error while fetching server API version: (2, 'CreateFile', '\u7cfb\u7d71\u627e\u4e0d\u5230\u6307\u5b9a\u7684\u6a94\u6848\u3002')",
+  "error_type": "DockerException",
+  "all_created_confirmed_stopped": true
+}

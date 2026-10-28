@@ -1,0 +1,25 @@
+{
+  "image_id": "sha256:34343c038a382c427afebaf0f2d99aabd8b309c2d0db260d4206aa3bb15e7a44",
+  "context_sha256": "d1d71c5ae46b532fa7d313875afab160c57f7bf0b2a4367bc2d898b752d6861c",
+  "format": "gpu-rent-web-review-v1",
+  "scope": "windows-loopback-cpu",
+  "decision": "approved-local-cpu",
+  "evidence": {
+    "python_audit": {
+      "file": "web-python-audit.json",
+      "sha256": "ffaff9a6db1ee34cdc6183fe87df3fa99583e31677fd902f795496cd10a27c37"
+    },
+    "os_scan": {
+      "file": "web-os-scan.json",
+      "sha256": "4c4e8417540ca3a955ec03d3b05177158188e56d99fca666964ba07f0157b07c"
+    },
+    "risk_review": {
+      "file": "web-risk-review.md",
+      "sha256": "a55671ac7e7711943202073f9d468f5a24ed4de7600bcc91f7f26fd2967c4ecd"
+    },
+    "qualification": {
+      "file": "web-qualification.json",
+      "sha256": "9dc9963c6080954e940351fa070176d058e948ab96bc6517ea8b39035a8cfeb6"
+    }
+  }
+}

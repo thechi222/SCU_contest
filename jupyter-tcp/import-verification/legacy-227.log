@@ -1,0 +1,26 @@
+Creating test database for alias 'default'...
+Destroying old test database for alias 'default'...
+......sss...Forbidden: /agent/hosts/1/heartbeat/
+........ssssssssssssssssssssss.......................................................sss..........................................................................ssss......sss......Executing <Task pending name='Task-176' coro=<RelayTests.test_tls_is_verified_end_to_end_with_keys_only_at_backend() running at C:\Users\user\.codex\.chatgpt-projects\g-p-6aa9764285048191b2bd068c2cfe3988\SCU_contest-review\jupyter-tcp\GPU_RENT_JUPYTER_TCP\tools\test_ingress.py:59> wait_for=<_GatheringFuture pending cb=[Task.task_wakeup()] created at C:\Users\user\AppData\Local\Programs\Python\Python313\Lib\asyncio\tasks.py:765> cb=[_run_until_complete_cb() at C:\Users\user\AppData\Local\Programs\Python\Python313\Lib\asyncio\base_events.py:181] created at C:\Users\user\AppData\Local\Programs\Python\Python313\Lib\asyncio\runners.py:100> took 0.221 seconds
+.....Executing <Task pending name='Task-198' coro=<LocalHTTPSClientTests.test_ingress_probe_requires_the_prepared_ca_and_rejects_plain_http() running at C:\Users\user\.codex\.chatgpt-projects\g-p-6aa9764285048191b2bd068c2cfe3988\SCU_contest-review\jupyter-tcp\GPU_RENT_JUPYTER_TCP\tools\test_jupyter_e2e.py:132> wait_for=<_GatheringFuture pending cb=[Task.task_wakeup()] created at C:\Users\user\AppData\Local\Programs\Python\Python313\Lib\asyncio\tasks.py:765> cb=[_run_until_complete_cb() at C:\Users\user\AppData\Local\Programs\Python\Python313\Lib\asyncio\base_events.py:181] created at C:\Users\user\AppData\Local\Programs\Python\Python313\Lib\asyncio\runners.py:100> took 0.407 seconds
+.Executing <Task pending name='Task-208' coro=<LocalHTTPSClientTests.test_localhost_alias_uses_loopback_with_original_sni_and_verified_ca() running at C:\Users\user\.codex\.chatgpt-projects\g-p-6aa9764285048191b2bd068c2cfe3988\SCU_contest-review\jupyter-tcp\GPU_RENT_JUPYTER_TCP\tools\test_jupyter_e2e.py:157> wait_for=<_GatheringFuture pending cb=[Task.task_wakeup()] created at C:\Users\user\AppData\Local\Programs\Python\Python313\Lib\asyncio\tasks.py:765> cb=[_run_until_complete_cb() at C:\Users\user\AppData\Local\Programs\Python\Python313\Lib\asyncio\base_events.py:181] created at C:\Users\user\AppData\Local\Programs\Python\Python313\Lib\asyncio\runners.py:100> took 0.224 seconds
+.Executing <Task pending name='Task-217' coro=<LocalHTTPSClientTests.test_wrong_san_and_expired_leaf_fail_the_ingress_gate_without_retry() running at C:\Users\user\.codex\.chatgpt-projects\g-p-6aa9764285048191b2bd068c2cfe3988\SCU_contest-review\jupyter-tcp\GPU_RENT_JUPYTER_TCP\tools\test_jupyter_e2e.py:103> wait_for=<_GatheringFuture pending cb=[Task.task_wakeup()] created at C:\Users\user\AppData\Local\Programs\Python\Python313\Lib\asyncio\tasks.py:765> cb=[_run_until_complete_cb() at C:\Users\user\AppData\Local\Programs\Python\Python313\Lib\asyncio\base_events.py:181] created at C:\Users\user\AppData\Local\Programs\Python\Python313\Lib\asyncio\runners.py:100> took 0.244 seconds
+...........................
+----------------------------------------------------------------------
+Ran 227 tests in 37.300s
+
+OK (skipped=35)
+Destroying test database for alias 'default'...
+Found 227 test(s).
+System check identified no issues (0 silenced).
+Requested stop for 1 rental(s).
+Assigned 0 rental(s).
+Assigned 1 rental(s).
+Requested stop for 1 rental(s).
+Assigned 0 rental(s).
+Requested stop for 1 rental(s).
+Requested stop for 0 rental(s).
+Assigned 1 rental(s).
+Assigned 0 rental(s).
+Assigned 1 rental(s).
+Requested stop for 1 rental(s).
