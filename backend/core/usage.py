@@ -40,7 +40,7 @@ def current_state(node: Node, *, now=None, has_attempt=None, has_rental=None) ->
         has_attempt = Attempt.objects.filter(node=node, ended_at__isnull=True).exists()
     if has_attempt:
         return state.BUSY
-    if not (node.sharing and node.local_enabled):
+    if node.quarantined or not (node.sharing and node.local_enabled):
         return state.PAUSED
     return state.IDLE
 

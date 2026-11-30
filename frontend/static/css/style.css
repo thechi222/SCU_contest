@@ -397,9 +397,10 @@ button:hover, .button:hover { background: var(--navy-dark); }
 
 /* 狀態標籤(工作、設備狀態與租借共用) */
 .status-idle, .status-active { background: var(--ok-bg); color: var(--ok-text); }
-.status-busy, .status-rented, .status-starting { background: #fdf3dd; color: #7a5410; }
+.status-busy, .status-rented, .status-starting, .status-review { background: #fdf3dd; color: #7a5410; }
 .status-paused, .status-ending { background: var(--surface); color: var(--muted); }
 .status-expired, .status-cancelled { background: var(--surface); color: var(--muted); }
+.status-rejected, .status-quarantined { background: var(--warn-bg); color: var(--warn-text); }
 
 /* 儀表板 */
 .metric-grid {

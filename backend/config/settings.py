@@ -126,8 +126,10 @@ MEDIA_ROOT = Path(os.environ.get("DJANGO_DATA_DIR", BASE_DIR / "data")).resolve(
 # 派工參數(README §4.5)
 LEASE_SECONDS = 20.0            # 一次派工的租約長度
 HEARTBEAT_SECONDS = 5.0         # Agent 心跳間隔
-MAX_JOB_ATTEMPTS = 3            # 含首次執行,最多三次
+MAX_JOB_ATTEMPTS = 3            # Agent 回報執行失敗時的重試上限,含首次執行最多三次
 NODE_OFFLINE_SECONDS = 30       # 超過此秒數沒有心跳即視為未開放
+# 預設為 1:一般使用者送出的工作先待管理者核准才進入派工佇列;設為 0 則送出後直接排隊
+JOB_REQUIRE_APPROVAL = os.environ.get("JOB_REQUIRE_APPROVAL", "1") == "1"
 
 # 上傳限制(README §4.4)
 MAX_FILE_BYTES = 50 * 1024 * 1024
@@ -137,8 +139,8 @@ MAX_IMAGE_SIZE = (2048, 2048)   # 放大任務的原圖尺寸上限
 
 # 帳號註冊(README §4.11)
 REGISTRATION_OPEN = os.environ.get("REGISTRATION_OPEN", "1") == "1"
-# 設為 1 時,註冊的帳號先停用,待管理者於管理台或 Django Admin 核可後才能登入
-REGISTRATION_REQUIRE_APPROVAL = os.environ.get("REGISTRATION_REQUIRE_APPROVAL", "0") == "1"
+# 預設為 1:註冊的帳號先停用,待管理者於管理台或 Django Admin 核可後才能登入;設為 0 則註冊後立即可用
+REGISTRATION_REQUIRE_APPROVAL = os.environ.get("REGISTRATION_REQUIRE_APPROVAL", "1") == "1"
 # 註冊時填入這組邀請碼即建立為管理員;留空(預設)代表關閉此管道
 ADMIN_INVITE_CODE = os.environ.get("ADMIN_INVITE_CODE", "").strip()
 
@@ -147,6 +149,10 @@ USAGE_SAMPLE_SECONDS = env_int("USAGE_SAMPLE_SECONDS", 60)    # 每台節點最�
 USAGE_RETENTION_DAYS = env_int("USAGE_RETENTION_DAYS", 14)    # 取樣保留天數(每日彙整永久保存)
 USAGE_ROLLUP_SECONDS = env_int("USAGE_ROLLUP_SECONDS", 300)   # 排程器重算當日彙整的間隔
 USAGE_SERIES_HOURS = env_int("USAGE_SERIES_HOURS", 6)         # 儀表板預設顯示的時間範圍
+
+# 上傳檔與成果的保存期限(使用規範:保存一個月,到期自動清除)
+FILE_RETENTION_DAYS = env_int("FILE_RETENTION_DAYS", 30)      # 工作結束後保存的天數
+FILE_PURGE_SECONDS = env_int("FILE_PURGE_SECONDS", 3600)      # 排程器檢查逾期檔案的間隔
 
 # 互動式租借(README §4.10)
 RENTAL_MAX_MINUTES = env_int("RENTAL_MAX_MINUTES", 120)       # 單次租借時數上限

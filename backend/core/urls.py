@@ -26,6 +26,8 @@ urlpatterns = [
     path("rentals/<uuid:rental_id>/cancel", rentals.RentalCancelView.as_view()),
     path("admin/overview", manage.AdminOverviewView.as_view()),
     path("admin/users/<int:user_id>", manage.AdminUserDetailView.as_view()),
+    path("admin/batches/<uuid:batch_id>/approve", manage.AdminBatchApproveView.as_view()),
+    path("admin/batches/<uuid:batch_id>/reject", manage.AdminBatchRejectView.as_view()),
     path("agent/pair", agent.PairView.as_view()),
     path("agent/heartbeat", agent.HeartbeatView.as_view()),
     path("agent/claim", agent.ClaimView.as_view()),

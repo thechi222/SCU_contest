@@ -13,7 +13,8 @@ def upload(client, kind="asr", count=1, size=32):
     return client.post("/api/batches", {"kind": kind, "name": "測試批次", "files": files})
 
 
-def test_upload_creates_one_job_per_file(client, user):
+def test_upload_creates_one_job_per_file(settings, client, user):
+    settings.JOB_REQUIRE_APPROVAL = False
     client.force_login(user)
 
     response = upload(client, count=3)
@@ -66,7 +67,7 @@ def test_state_lists_own_batches_and_limits(client, user, node):
 
     assert state["user"]["email"] == user.email
     assert len(state["batches"]) == 1 and len(state["batches"][0]["jobs"]) == 2
-    assert state["limits"]["kinds"] == ["asr", "upscale"]
+    assert state["limits"]["kinds"] == ["asr", "upscale", "sum"]
     assert len(state["nodes"]) == 1 and state["nodes"][0]["is_mine"] is False
 
 
@@ -89,14 +90,19 @@ def test_cannot_touch_other_users_job(client, make_user, make_job):
     assert client.get(f"/api/jobs/{job.id}/input").status_code == 404
 
 
-def test_owner_can_toggle_sharing_but_others_cannot(client, node, make_user):
-    client.force_login(node.owner)
-    assert client.patch(
-        f"/api/nodes/{node.id}", {"sharing": True}, content_type="application/json",
-    ).json()["sharing"] is True
+def test_any_admin_can_manage_campus_devices_but_students_cannot(client, node, make_user):
+    """設備由校方管理:任何管理員都可調整,不限當初配對的帳號;一般使用者不可。"""
+    client.force_login(make_user(student_id="ADMIN002", role="staff", is_staff=True))
+    body = client.patch(
+        f"/api/nodes/{node.id}", {"sharing": False, "schedule_start": "18:00", "schedule_end": "08:00"},
+        content_type="application/json",
+    ).json()
+    assert body["sharing"] is False and body["schedule_start"] == "18:00"
 
     client.force_login(make_user(student_id="STRAN001"))
     response = client.patch(
-        f"/api/nodes/{node.id}", {"sharing": False}, content_type="application/json",
+        f"/api/nodes/{node.id}", {"sharing": True}, content_type="application/json",
     )
-    assert response.status_code == 404
+    assert response.status_code == 403 and response.json()["code"] == "PERMISSION_DENIED"
+    node.refresh_from_db()
+    assert node.sharing is False

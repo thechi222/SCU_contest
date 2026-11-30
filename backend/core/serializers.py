@@ -6,19 +6,31 @@ from core.models import (
     Artifact, Batch, Event, Job, Node, Rental, User, normalize_student_id,
 )
 from core.validators import validate_account_id, validate_person_name
-from core.profiles import AVAILABLE_KINDS, AVAILABLE_WORKSPACES, PROFILES, TASKS, WORKSPACES
+from core.profiles import (
+    AVAILABLE_KINDS, AVAILABLE_WORKSPACES, CPU_KINDS, PROFILES, TASKS, WORKSPACES, capability_verified,
+)
 
 KIND_CHOICES = list(PROFILES)        # 已定義的任務類型
-STAGES = ["下載輸入", "載入模型", "GPU 運算中", "上傳結果"]
+STAGES = ["下載輸入", "載入模型", "GPU 運算中", "CPU 運算中", "上傳結果"]
 # 互動式工作階段的建置與啟動進度(README §4.10)
 RENTAL_STAGES = ["建置環境", "下載模型", "自我測試", "啟動容器", "可以連線"]
 
 
 def validate_capabilities(value):
-    """只接受通過該機 GPU 自我測試、且模型版本與平台一致的能力回報。"""
+    """只接受通過該機自我測試、且模型版本與平台一致的能力回報。
+
+    GPU 任務須有 CUDA 自我測試(`cuda_verified`)與顯示記憶體量測;CPU 任務(§4.1 `device`)
+    改以 CPU 自我測試(`cpu_verified`)為準,不需要顯示記憶體數據。
+    """
     if not isinstance(value, dict) or not set(value) <= set(PROFILES):
         raise serializers.ValidationError("未知的任務能力")
     for kind, capability in value.items():
+        if kind in CPU_KINDS:
+            if not isinstance(capability, dict) or set(capability) - {"profile", "cpu_verified", "peak_vram_mb"}:
+                raise serializers.ValidationError("能力格式不正確")
+            if capability.get("profile") != PROFILES[kind] or capability.get("cpu_verified") is not True:
+                raise serializers.ValidationError("任務必須先通過 CPU 自我測試")
+            continue
         if not isinstance(capability, dict) or set(capability) - {"profile", "cuda_verified", "peak_vram_mb"}:
             raise serializers.ValidationError("能力格式不正確")
         if capability.get("profile") != PROFILES[kind] or capability.get("cuda_verified") is not True:
@@ -98,8 +110,8 @@ class NodeSerializer(serializers.ModelSerializer):
         model = Node
         fields = [
             "id", "name", "owner_name", "is_mine", "gpu_name", "memory_mb", "kinds",
-            "sharing", "local_enabled", "allow_rental", "revoked", "schedule_start", "schedule_end",
-            "utc_offset_minutes", "telemetry", "last_seen",
+            "sharing", "local_enabled", "allow_rental", "revoked", "quarantined", "quarantine_reason",
+            "schedule_start", "schedule_end", "utc_offset_minutes", "telemetry", "last_seen",
         ]
 
     def get_kinds(self, node) -> list[str]:
@@ -115,9 +127,19 @@ class NodeUpdateSerializer(serializers.Serializer):
     sharing = serializers.BooleanField(required=False)
     allow_rental = serializers.BooleanField(required=False)
     revoked = serializers.BooleanField(required=False)
+    quarantined = serializers.BooleanField(required=False)   # 只接受 false:管理者核對後解除隔離
     schedule_start = serializers.RegexField(r"^(?:[01]\d|2[0-3]):[0-5]\d$", required=False, allow_null=True)
     schedule_end = serializers.RegexField(r"^(?:[01]\d|2[0-3]):[0-5]\d$", required=False, allow_null=True)
     utc_offset_minutes = serializers.IntegerField(min_value=-720, max_value=840, required=False)
+
+    def validate_quarantined(self, value):
+        if value:
+            raise serializers.ValidationError("隔離由平台在設備失聯時設定;要暫停設備請關閉分享或撤銷")
+        return value
+
+
+class BatchReviewSerializer(serializers.Serializer):
+    note = serializers.CharField(max_length=200, required=False, allow_blank=True)
 
 
 class ArtifactSerializer(serializers.ModelSerializer):
@@ -140,16 +162,19 @@ class JobSerializer(serializers.ModelSerializer):
 
 class BatchSerializer(serializers.ModelSerializer):
     jobs = JobSerializer(many=True, read_only=True)
+    node_id = serializers.UUIDField(read_only=True, allow_null=True)
+    node_name = serializers.CharField(source="node.name", read_only=True, default=None)
 
     class Meta:
         model = Batch
-        fields = ["id", "name", "kind", "archived", "created_at", "jobs"]
+        fields = ["id", "name", "kind", "node_id", "node_name", "archived", "created_at", "jobs"]
 
 
 class BatchCreateSerializer(serializers.Serializer):
     kind = serializers.CharField()
     name = serializers.CharField(max_length=100)
     files = serializers.ListField(child=serializers.FileField(), allow_empty=False)
+    node = serializers.UUIDField(required=False, allow_null=True)   # 指定設備;省略代表由平台分配
 
     def validate_kind(self, value):
         """只接受目前已有 worker 容器的任務類型;規劃中的類型先於目錄公告(§4.1)。"""
@@ -175,6 +200,13 @@ class BatchCreateSerializer(serializers.Serializer):
         if attrs["kind"] == "upscale":
             for uploaded in attrs["files"]:
                 self.check_image(uploaded)
+        if attrs.get("node"):
+            node = Node.objects.filter(pk=attrs["node"], revoked=False).first()
+            if node is None:
+                raise serializers.ValidationError({"node": "找不到這台設備"})
+            if not capability_verified(attrs["kind"], (node.capabilities or {}).get(attrs["kind"])):
+                raise serializers.ValidationError({"node": f"{node.name} 尚未通過 {TASKS[attrs['kind']]['label']} 的自我測試"})
+            attrs["node"] = node
         return attrs
 
     @staticmethod

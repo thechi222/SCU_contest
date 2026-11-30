@@ -15,6 +15,12 @@ def clear_throttle_cache():
     cache.clear()
 
 
+@pytest.fixture(autouse=True)
+def approval_off(settings):
+    """預設須經核可(§4.11);本檔多數測試驗證註冊後立即登入,需要核可的測試會自行開啟。"""
+    settings.REGISTRATION_REQUIRE_APPROVAL = False
+
+
 PASSWORD = "Gpu2026share"      # 至少 6 碼,含英文大寫與數字
 
 

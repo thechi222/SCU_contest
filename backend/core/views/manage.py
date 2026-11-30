@@ -1,4 +1,4 @@
-"""管理台:帳號審核與全平台使用情形(README §4.12)。
+"""管理台:帳號審核、工作核准與全平台使用情形(README §4.12)。
 
 只有管理員(`is_staff`)可存取。管理員身分的取得方式見 §4.11:
 註冊時填入 `ADMIN_INVITE_CODE`,或由既有管理員以 `grant_admin` 指令、管理台或 Django Admin 指派。
@@ -6,17 +6,18 @@
 
 from datetime import timedelta
 
-from django.db.models import Count, Q
+from django.db.models import Count, Q, Sum
 from django.utils import timezone
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from core import usage
+from core import services, usage
 from core.exceptions import ApiError
 from core.models import Batch, Event, Job, Node, Rental, User
 from core.permissions import IsPlatformAdmin
 from core.serializers import (
-    AdminUserSerializer, AdminUserUpdateSerializer, EventSerializer, RentalSerializer,
+    AdminUserSerializer, AdminUserUpdateSerializer, BatchReviewSerializer, BatchSerializer,
+    EventSerializer, NodeSerializer, RentalSerializer,
 )
 
 
@@ -25,7 +26,7 @@ class AdminAPIView(APIView):
 
 
 class AdminOverviewView(AdminAPIView):
-    """管理台單一來源:待審核帳號、所有帳號與使用情形、工作與租借概況。"""
+    """管理台單一來源:待審核帳號、所有帳號與使用情形、校內設備、工作與租借概況。"""
 
     def get(self, request):
         now = timezone.now()
@@ -39,10 +40,20 @@ class AdminOverviewView(AdminAPIView):
             .order_by("-date_joined")
         )
         pending = [user for user in users if not user.is_active]
+        pending_batches = (
+            Batch.objects.filter(jobs__status=Job.Status.REVIEW)
+            .annotate(
+                files=Count("jobs", filter=Q(jobs__status=Job.Status.REVIEW)),
+                total_bytes=Sum("jobs__input_bytes", filter=Q(jobs__status=Job.Status.REVIEW)),
+            )
+            .select_related("user", "node")
+            .order_by("created_at")
+        )
 
         jobs = Job.objects.select_related("user").order_by("-created_at")[:50]
         rentals = Rental.objects.select_related("user", "node").order_by("-created_at")[:20]
         events = Event.objects.select_related("user").order_by("-id")[:50]
+        nodes = Node.objects.filter(revoked=False).select_related("owner").order_by("name")
 
         return Response({
             "summary": {
@@ -50,14 +61,27 @@ class AdminOverviewView(AdminAPIView):
                 "users_pending": len(pending),
                 "users_admin": sum(1 for user in users if user.is_staff),
                 "nodes_total": Node.objects.filter(revoked=False).count(),
+                "nodes_quarantined": Node.objects.filter(revoked=False, quarantined=True).count(),
                 "jobs_today": Job.objects.filter(created_at__gte=day_ago).count(),
+                "jobs_review": Job.objects.filter(status=Job.Status.REVIEW).count(),
                 "jobs_queued": Job.objects.filter(status__in=Job.PENDING).count(),
                 "jobs_running": Job.objects.filter(status__in=Job.ACTIVE).count(),
                 "batches_today": Batch.objects.filter(created_at__gte=day_ago).count(),
                 "rentals_open": Rental.objects.filter(status__in=Rental.OPEN).count(),
             },
             "pending_users": AdminUserSerializer(pending, many=True).data,
+            "pending_batches": [
+                {
+                    "id": str(batch.id), "name": batch.name, "kind": batch.kind,
+                    "files": batch.files, "total_bytes": batch.total_bytes or 0,
+                    "node_name": batch.node.name if batch.node else None,
+                    "user": batch.user.student_id, "user_name": batch.user.name,
+                    "created_at": batch.created_at,
+                }
+                for batch in pending_batches
+            ],
             "users": AdminUserSerializer(users, many=True).data,
+            "nodes": NodeSerializer(nodes, many=True, context={"request": request}).data,
             "jobs": [
                 {
                     "id": str(job.id), "filename": job.filename, "kind": job.kind,
@@ -100,6 +124,25 @@ class AdminUserDetailView(AdminAPIView):
             setattr(target, field, value)
         target.save()
 
-        from core import services
         services.record("admin", f"{request.user.student_id} 調整帳號 {target.student_id}", user=target)
         return Response(AdminUserSerializer(target).data)
+
+
+class AdminBatchApproveView(AdminAPIView):
+    """核准批次:其中待核准的工作進入派工佇列。"""
+
+    approve = True
+
+    def post(self, request, batch_id):
+        data = BatchReviewSerializer(data=request.data)
+        data.is_valid(raise_exception=True)
+        batch = services.review_batch(
+            request.user, batch_id, self.approve, data.validated_data.get("note", ""),
+        )
+        return Response(BatchSerializer(batch).data)
+
+
+class AdminBatchRejectView(AdminBatchApproveView):
+    """駁回批次:其中待核准的工作標為未核准,`note` 會顯示給使用者。"""
+
+    approve = False

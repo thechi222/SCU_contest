@@ -2,10 +2,10 @@
 
 > 東吳大學黑客松競賽參賽專案
 
-校內的 GPU 在課餘時間大多閒置,學生要跑語音轉逐字稿、算圖或訓練模型卻沒有設備。
-PowerShare 讓機主把自己的 GPU 掛上平台、隨時可以收回。
-使用者選好任務環境後,平台會在閒置設備上自動備妥映像、模型與 GPU 自我測試,
-再把連線資訊交給使用者,由使用者進容器自行執行;不想自己操作時也可以上傳檔案交給平台代跑。
+校內的 GPU 在課餘時間大多閒置,學生要訓練模型、處理大量資料卻沒有設備。
+PowerShare 把校方管理的系所 GPU 設備在開放時段內共享,管理單位可隨時收回,不開放個人出租。
+使用者可上傳檔案交給平台代跑(功能一),或選好環境後由平台在閒置設備上自動備妥映像、模型與 GPU 自我測試,
+再把連線資訊交給使用者進容器自行操作(功能二)。
 平台同時記錄各機台的使用狀態與用量,於儀表板呈現目前可用的算力。
 
 本文件為團隊開發手冊,定義開發規範、介面契約、分工範圍與驗收標準。
@@ -72,51 +72,58 @@ PowerShare 讓機主把自己的 GPU 掛上平台、隨時可以收回。
 使用者上傳檔案,平台把每個檔案派給目前閒置且通過自我測試的 GPU,完成後取回成果。
 固定任務無法涵蓋的需求,另以「互動式租借」提供限時的容器操作環境(§4.10)。
 
-機主保有完全控制權:隨時可在網站關閉分享或在機台本機停止,正在執行的檔案自動回到佇列由其他設備接手。
+設備一律由校方管理單位(資訊單位或系辦)登錄與管理,不開放個人出租。管理單位可設定每日開放時段,
+並隨時在網站關閉分享或在機台本機停止,正在執行的工作自動回到佇列由其他設備接手。
+上傳檔與成果於工作結束後保存 30 天,到期自動清除(§4.13)。
 
 平台同時記錄各機台的使用狀態與用量,於儀表板呈現目前閒置的算力並可匯出留存(§4.9)。
 
 ## 1.2 任務目錄與兩種使用方式
 
-**使用方式一(預設):任務環境。** 使用者選擇任務環境與時數,平台把它交給閒置設備,
-由設備自動建置環境(拉映像、下載模型、CUDA 自我測試)後回報連線資訊,使用者進容器自行執行,
-可自行調整參數與流程。環境內容固定於 `backend/core/profiles.py` 的 `WORKSPACES`,流程見 §4.10。
+**功能一:交給平台代跑。** 使用者上傳檔案,平台派給閒置設備執行預先定義好的流程,完成後取回成果,
+過程中不必在線。任務類型、模型版本與成果檔名固定於 `backend/core/profiles.py` 的 `TASKS`,
+使用者不能指定命令、映像、模型或任意參數。
 
-**使用方式二:交給平台代跑。** 不想自己操作時上傳檔案,平台派給閒置設備執行預先定義好的流程,
-完成後取回成果。任務類型、模型版本與成果檔名固定於 `TASKS`,使用者不能指定命令、映像、模型或任意參數。
+**功能二:自行操作 GPU 環境。** 使用者選擇任務環境與時數,平台把它交給閒置設備,
+由設備自動建置環境(拉映像、下載模型、CUDA 自我測試)後回報連線資訊,使用者進容器自行執行,
+可自行調整參數與流程。環境內容固定於 `WORKSPACES`,流程見 §4.10。
 
 | 任務類型 | 輸入 | 成果 | 模型 / 工具 | 狀態 |
 |---|---|---|---|---|
 | `asr` | 音訊 | 逐字稿 `transcript.txt`、字幕 `subtitles.srt` | `whisper-small-v1` | 已開放 |
 | `upscale` | 圖片 | 2 倍放大 `upscaled.png` | `realesrgan-x2-v1` | 已開放 |
+| `sum` | 整數文字檔 | `result.json`、`execution-summary.txt`、`metadata.json` | `cpu-sum-v1`(CPU) | 已開放 |
 | `render` | `.blend` 場景檔 | `render.png`、`render-log.txt` | `blender-4.2-cycles-v1` | 規劃中 |
 | `animate` | `.blend` 場景檔與影格範圍 | `frames.zip`、`preview.mp4` | `blender-4.2-frames-v1` | 規劃中 |
 | `dataset` | CSV / Parquet 資料集 | `dataset.parquet`、`summary.json` | `datatools-v1` | 規劃中 |
-| `train` | 資料集與 `train.yaml` | `model.safetensors`、`metrics.json` | `pytorch-2.4-train-v1` | 規劃中 |
+| `train` | 資料集與 `train.yaml` | `model.safetensors`、`metrics.json` | `pytorch-2.7-train-v1` | 規劃中 |
+
+`sum` 是以 CPU 執行的流程驗證任務(`TASKS` 的 `device` 為 `cpu`),讓沒有獨立顯卡的設備(Agent `--cpu` 模式)
+也能驗證派工、執行、回報與容器清理;成果不代表 GPU 效能,也不計入 GPU 秒數。
 
 **狀態的意義**:`available`(已開放)代表 `workers/` 已有對應容器,使用者可送出;
 `planned`(規劃中)代表介面、成果檔名與資源需求已定義並公告於目錄,容器尚未建置,
 送出時由 `BatchCreateSerializer.validate_kind` 擋下。新增任務的步驟見 §6.2。
 
-**使用方式三:通用環境租借。** 需要完全自訂的開發環境時,申請 PyTorch、資料科學或 Blender 等
-通用映像的容器,用法與任務環境相同,只是映像不對應特定任務。三種方式的差異見 §4.10。
+功能二另提供**通用環境租借**:需要完全自訂的開發環境時,申請 PyTorch、資料科學或 Blender 等
+通用映像的容器,用法與任務環境相同,只是映像不對應特定任務。差異見 §4.10。
 
-| | 任務環境(工作台) | 平台代跑(工作台) | 通用環境(自由租借) |
+| | 功能一:平台代跑(工作台) | 功能二:任務環境(工作台) | 功能二:通用環境(自由租借) |
 |---|---|---|---|
-| 使用者做什麼 | 選環境 → 進容器自己跑 | 上傳檔案 → 等成果 | 選映像 → 進容器自己跑 |
+| 使用者做什麼 | 上傳檔案 → 等成果 | 選環境 → 進容器自己跑 | 選映像 → 進容器自己跑 |
 | 環境準備 | 平台自動建置 | 平台自動建置 | 平台自動建置 |
-| 可調整的範圍 | 環境內任意參數與流程 | 不可調整 | 環境內任意 |
-| 結束條件 | 時數到期或自行結束 | 工作完成 | 時數到期或自行結束 |
+| 可調整的範圍 | 不可調整 | 環境內任意參數與流程 | 環境內任意 |
+| 結束條件 | 工作完成 | 時數到期或自行結束 | 時數到期或自行結束 |
 
 ## 1.3 運作方式
 
-1. **使用者註冊** — 校內師生以學號(教職員為員工編號)自行註冊,或由管理者批次建立帳號(§4.11)。
-2. **機主掛上設備** — 機台執行 `agent prepare` 下載模型並實跑 CUDA 自我測試,通過後以一次性配對碼登錄平台。
-3. **使用者建立工作環境** — 於工作台選擇任務環境與時數,平台交給閒置設備。
-4. **設備自動建置環境** — 拉映像、下載模型、CUDA 自我測試;進度即時回報到頁面上。
+1. **使用者註冊** — 校內師生以學號(教職員為員工編號)自行註冊,預設經管理者核可後開通;或由管理者批次建立帳號(§4.11)。
+2. **管理單位接入設備** — 機台執行 `agent prepare` 下載模型並實跑 CUDA 自我測試(沒有獨立顯卡的設備以 `--cpu` 只準備 CPU 任務),通過後由管理員取得一次性配對碼登錄平台,並於管理台設定每日開放時段。
+3. **功能一:交給平台代跑** — 上傳一批檔案,經管理者核准後每個檔案成為一件可獨立排隊、重試的工作,依公平順序派給閒置設備,也可指定其中一台(20 秒租約、5 秒心跳),完成後下載成果或整批 ZIP。
+4. **功能二:建立工作環境** — 於工作台選擇任務環境與時數,平台交給閒置設備,由設備拉映像、下載模型並完成 CUDA 自我測試,進度即時回報到頁面上。
 5. **使用者進容器執行** — 環境備妥後取得連線位址與權杖,以 JupyterLab 或終端機操作;時數自此起算。
-6. **到期或自行結束** — 容器與其中的資料一併清除;機主收回設備時亦立即停止。
-7. **另一條路徑:交給平台代跑** — 上傳一批檔案,每個檔案成為一件可獨立排隊、重試的工作,依公平順序派給閒置設備(20 秒租約、5 秒心跳),完成後下載成果或整批 ZIP。
+6. **到期或自行結束** — 容器與其中的資料一併清除;管理單位收回設備時亦立即停止。
+7. **檔案保存** — 代跑的上傳檔與成果於工作結束後保存 30 天,到期自動清除並寫入事件紀錄(§4.13)。
 8. **用量留存** — 每次心跳依取樣間隔留存一筆機台狀態,並彙整為每日用量,於儀表板呈現與匯出。
 
 ## 1.4 範圍界定
@@ -125,12 +132,14 @@ PowerShare 讓機主把自己的 GPU 掛上平台、隨時可以收回。
 
 * 任務環境:語音辨識、影像放大(映像定義於 `workers/workspace-*.Dockerfile`,其餘環境先登記於目錄)
 * 交給平台代跑的固定任務:語音轉逐字稿與字幕、圖片 2 倍放大
-* 一次性配對碼登錄 GPU、機主開關與每日開放時段
-* 公平派工、租約、逾時重排與重試上限
+* 校方管理的設備:管理員以一次性配對碼登錄 GPU,於管理台管理分享開關、接受租借與每日開放時段
+* 公平派工、租約、失敗重試上限、失聯不重跑與設備隔離
+* 工作核准:一般使用者送出的工作經管理者核准才排隊
 * 上傳限制、每人同時執行上限與每日額度
 * 閒置算力儀表板:機台狀態取樣、每日用量彙整與 CSV 匯出(§4.9)
 * 互動式租借:申請、排隊、時數控制與回收(§4.10,平台端)
-* 以學號註冊與登入,帳號可設為須經管理者核可(§4.11)
+* 以學號註冊與登入,預設須經管理者核可
+* 上傳檔與成果的保存期限(預設 30 天)與自動清除(§4.13)(§4.11)
 * AI 助理(以自然語言送出工作與說明佇列狀態)
 * 使用者測試所需的個人帳號批次建立
 
@@ -141,15 +150,21 @@ PowerShare 讓機主把自己的 GPU 掛上平台、隨時可以收回。
 * 互動式租借的機台端:容器啟動與對外連線通道的方式待確認(§4.10)
 * 租借容器的資料保存與清除機制
 
+**規劃中,尚未實作**
+
+* 依使用分鐘扣點的收費與線上繳費(以學號帳號預存點數;費率與繳費方式待校方確認)
+* 斷點續跑:訓練存檔定時回傳平台,接手設備從最近的存檔續跑
+
 **不包含**
 
-* 校外人士使用、收費與額度交易
+* 校外人士使用、個人設備出租(設備一律由校方管理)
 * 串接學校帳號系統驗證身分(目前學號與身分為自行申報,見 §5)
-* 跨機合併顯示記憶體、斷點續跑
+* 跨機合併顯示記憶體
 * 使用者自行提供程式碼或映像給固定任務執行
 * 可信硬體認證(詳見 §5)
 
-> 「不包含」為刻意界定的範圍取捨,非技術限制;「初步版本」為已定義介面但尚未完成的項目。
+> 「不包含」為刻意界定的範圍取捨,非技術限制;「初步版本」為已定義介面但尚未完成的項目;
+> 「規劃中」為已決定方向、尚未開始實作的項目。
 
 * * *
 
@@ -161,7 +176,8 @@ PowerShare 讓機主把自己的 GPU 掛上平台、隨時可以收回。
 flowchart LR
     subgraph Users["使用者(瀏覽器)"]
         S[學生]
-        F[教職員 / 機主]
+        F[教職員]
+        G[管理單位]
     end
 
     subgraph Platform["核心平台 (Python / Django)"]
@@ -170,7 +186,7 @@ flowchart LR
         ADMIN[管理後台<br/>Django Admin]
         DB[(資料庫<br/>SQLite / PostgreSQL)]
         FILES[(檔案儲存<br/>輸入與成果)]
-        SCHED[排程器<br/>租約逾時清理、用量彙整]
+        SCHED[排程器<br/>租約逾時清理、用量彙整、檔案保存期限]
         AI[AI 助理<br/>LLM API]
     end
 
@@ -183,6 +199,7 @@ flowchart LR
 
     S --> WEB
     F --> WEB
+    G --> WEB
     WEB -->|fetch| API
     API --> DB
     API --> FILES
@@ -203,7 +220,9 @@ flowchart LR
     ↓
 POST /api/batches         ← 檢查檔案大小、數量與每日額度
     ↓
-每個檔案建立一件 Job (status=queued)
+每個檔案建立一件 Job (status=review;管理員送出或關閉核准時為 queued)
+    ↓
+管理者於管理台核准整批 → status=queued(駁回 → rejected)
     ↓
 Agent 每 5 秒心跳,設備開放時呼叫 POST /api/agent/claim
     ↓
@@ -213,7 +232,8 @@ Agent 下載輸入 → 啟動固定容器 → GPU 運算 → 上傳成果
     ↓
 POST /api/agent/attempts/{id}/complete   ← 確認租約仍有效,否則拒絕
     ↓
-Job 完成,使用者下載成果;或因逾時、機主收回而重新排隊(最多三次)
+Job 完成,使用者下載成果;Agent 回報失敗時重新排隊(最多三次);
+租約逾時代表設備失聯,工作標為失敗、不自動重跑,設備隔離至管理者核對
 ```
 
 互動式租借走同一條 Agent 通道,但改以 `rental_id` 續約:
@@ -231,7 +251,7 @@ Agent 啟動容器並備妥連線通道 → POST /api/agent/rentals/{id}/ready(�
     ↓
 使用者取得連線位址與權杖,自行操作;Agent 每 5 秒以 rental_id 續約
     ↓
-時數到期、使用者結束或機主收回 → 容器停止 → POST /api/agent/rentals/{id}/ended
+時數到期、使用者結束或設備收回 → 容器停止 → POST /api/agent/rentals/{id}/ended
 ```
 
 ## 2.3 為什麼機台不需要開放連接埠
@@ -240,7 +260,7 @@ Agent 啟動容器並備妥連線通道 → POST /api/agent/rentals/{id}/ready(�
 Agent 主動輪詢取得任務,成果也由 Agent 上傳。使用者只與平台互動,不直接連進機台,
 因此不需要反向隧道或中繼伺服器,機台零 inbound port。
 
-這是固定任務(§4.5)採任務型設計的主要理由:機主隨時可以收回設備,未完成的檔案自動由其他設備接手,
+這是固定任務(§4.5)採任務型設計的主要理由:管理單位隨時可以收回設備(進行中的工作完成後釋放,急用時立即停止並由其他設備接手),
 且全程不需要任何人連進機台。
 
 互動式租借(§4.10)是唯一的例外:使用者必須真的連進容器,因此需要一條由**機台端主動建立**的對外通道。
@@ -330,14 +350,14 @@ SCU_contest/
 
 | 路徑 | 內容 | 是否需登入 |
 |---|---|---|
-| `/` | 服務說明:服務內容、任務目錄、限制、申請與提供設備流程、使用規範 | 公開 |
+| `/` | 服務說明:服務內容、任務目錄、限制、申請與設備接入流程、使用規範 | 公開 |
 | `/register/` | 註冊帳號(學號、姓名、身分、密碼;可填管理邀請碼) | 公開 |
 | `/login/` | 登入(學號 + 密碼) | 公開 |
-| `/workbench/` | 工作台:建立任務環境並進容器操作,或上傳檔案交給平台代跑 | 需登入 |
+| `/workbench/` | 工作台:功能一上傳檔案交給平台代跑,功能二建立任務環境並進容器操作 | 需登入 |
 | `/rentals/` | 自由租借:申請通用開發環境、查看連線資訊與完整紀錄(§4.10) | 需登入 |
 | `/dashboard/` | 閒置算力儀表板:各機台狀態、使用率曲線、每日用量與 CSV 匯出(§4.9) | 需登入 |
-| `/nodes/` | 我的設備:取得配對碼、開關分享與租借、查看平台設備狀態 | 需登入 |
-| `/manage/` | 管理台:帳號審核、配額調整與全平台使用情形(§4.12) | 管理員 |
+| `/nodes/` | 校內設備:所有人可查看設備狀態;管理員可取得配對碼、開關分享與租借 | 需登入(管理功能限管理員) |
+| `/manage/` | 管理台:帳號審核、配額調整、設備管理(分享、租借、開放時段、撤銷)與全平台使用情形(§4.12) | 管理員 |
 | `/assistant/` | AI 助理對話框 | 需登入 |
 | `/display/` | 大螢幕:設備即時狀態與佇列統計 | 需登入 |
 | `/admin/` | Django Admin | 管理者 |
@@ -367,11 +387,14 @@ python manage.py runserver
 ```
 
 ```bash
-# 排程器(另開終端機):清理逾期租約與租借、每 5 分鐘彙整用量
+# 排程器(另開終端機):清理逾期租約與租借、每 5 分鐘彙整用量、每小時清除逾期檔案
 cd backend && python manage.py run_scheduler
 
 # 手動重算用量彙整(排程器未執行時使用)
 cd backend && python manage.py aggregate_usage --days 7 --prune
+
+# 手動清除超過保存期限的上傳檔與成果(排程器未執行時使用,§4.13)
+cd backend && python manage.py purge_files
 
 # 測試(於 repo 根目錄)
 pip install -r tests/requirements.txt
@@ -433,6 +456,9 @@ cd backend && python manage.py grant_admin 13173207 13173208
 
 新增任務類型的步驟見 README §6.2:先在此登記,再補上 `workers/` 的容器與模型版本,
 最後把 `status` 改為 `available`。任務鍵長度不得超過 10 個字元(見 §4.1 `Job.kind`)。
+
+`device` 欄位標示執行裝置,省略時為 `gpu`。`cpu` 任務不使用 GPU,機台以 CPU 自我測試
+(`cpu_verified`)取代 CUDA 自我測試,用於在沒有獨立顯卡的設備上驗證派工流程。
 """
 
 TASKS = {
@@ -453,6 +479,16 @@ TASKS = {
         "artifacts": ["upscaled.png"],
         "min_vram_mb": 4096,
         "note": "固定 2 倍放大,不提供其他倍率或臉部修復參數。",
+    },
+    "sum": {
+        "label": "整數加總(CPU 流程驗證)",
+        "profile": "cpu-sum-v1",
+        "status": "available",
+        "device": "cpu",
+        "inputs": "文字檔,內容為整數,以換行、空白或逗號分隔(例如 0 至 1023)",
+        "artifacts": ["result.json", "execution-summary.txt", "metadata.json"],
+        "min_vram_mb": 0,
+        "note": "以 CPU 執行,不使用 GPU;計算上傳整數的總和,用於驗證派工、執行、回報與容器清理。",
     },
     "render": {
         "label": "3D 靜態算圖",
@@ -482,12 +518,12 @@ TASKS = {
         "note": "以固定的清理、特徵與統計流程處理,不接受自訂程式碼。",
     },
     "train": {
-        "label": "機器學習訓練",
-        "profile": "pytorch-2.4-train-v1",
+        "label": "模型訓練",
+        "profile": "pytorch-2.7-train-v1",
         "status": "planned",
         "inputs": "資料集與固定格式的設定檔(train.yaml)",
         "artifacts": ["model.safetensors", "metrics.json", "train-log.txt"],
-        "min_vram_mb": 12288,
+        "min_vram_mb": 10240,
         "note": "僅提供平台預先定義的模型骨架與可填寫的超參數欄位。",
     },
 }
@@ -495,6 +531,13 @@ TASKS = {
 PROFILES = {kind: task["profile"] for kind, task in TASKS.items()}
 ARTIFACT_NAMES = {kind: task["artifacts"] for kind, task in TASKS.items()}
 AVAILABLE_KINDS = [kind for kind, task in TASKS.items() if task["status"] == "available"]
+CPU_KINDS = [kind for kind, task in TASKS.items() if task.get("device", "gpu") == "cpu"]
+
+
+def capability_verified(kind: str, capability: dict) -> bool:
+    """機台回報的能力是否已通過自我測試:GPU 任務看 cuda_verified,CPU 任務看 cpu_verified。"""
+    capability = capability or {}
+    return bool(capability.get("cpu_verified") if kind in CPU_KINDS else capability.get("cuda_verified"))
 
 
 WORKSPACES = {
@@ -551,25 +594,25 @@ WORKSPACES = {
         "note": "以 JupyterLab 進入,可自行撰寫清理與特徵流程。",
     },
     "train": {
-        "label": "機器學習訓練環境",
-        "image": "powershare/workspace-pytorch:2.4-cu124",
+        "label": "模型訓練環境",
+        "image": "powershare/workspace-pytorch:2.7-cu128",
         "status": "planned",
         "entry": "jupyter",
-        "min_vram_mb": 12288,
+        "min_vram_mb": 10240,
         "kind": "train",
-        "includes": ["PyTorch 2.4", "CUDA 12.4", "transformers", "datasets"],
+        "includes": ["PyTorch 2.7", "CUDA 12.8", "transformers", "datasets"],
         "note": "以 JupyterLab 進入,可自行撰寫訓練腳本與超參數。",
     },
     # 通用環境:不對應特定任務,適合自行開發
     "pytorch": {
         "label": "PyTorch 通用環境",
-        "image": "powershare/workspace-pytorch:2.4-cu124",
+        "image": "powershare/workspace-pytorch:2.7-cu128",
         "status": "planned",
         "entry": "jupyter",
         "min_vram_mb": 8192,
         "kind": None,
-        "includes": ["PyTorch 2.4", "CUDA 12.4"],
-        "note": "PyTorch 2.4、CUDA 12.4 與常用套件,以 JupyterLab 進入。",
+        "includes": ["PyTorch 2.7", "CUDA 12.8"],
+        "note": "PyTorch 2.7、CUDA 12.8 與常用套件,以 JupyterLab 進入。",
     },
     "datasci": {
         "label": "資料科學通用環境",
@@ -705,10 +748,13 @@ class Node(models.Model):
     capabilities = models.JSONField(default=dict)   # {kind: {profile, cuda_verified, peak_vram_mb}}
     environment = models.JSONField(default=dict)    # 驅動、作業系統、容器 image ID 等佐證
     telemetry = models.JSONField(default=dict)      # 最近一次心跳的 GPU 監控數值
-    sharing = models.BooleanField(default=False)        # 平台端開關,由機主於網站切換
+    sharing = models.BooleanField(default=False)        # 平台端開關,由管理單位於網站切換
     local_enabled = models.BooleanField(default=False)  # 機台端開關,由 Agent 的 ENABLED 檔回報
-    allow_rental = models.BooleanField(default=False)   # 機主另行同意才接受互動式租借
+    allow_rental = models.BooleanField(default=False)   # 管理單位另行開啟才接受互動式租借
     revoked = models.BooleanField(default=False)        # 撤銷後 token 失效
+    # 執行中失聯時無法確認容器是否已停止與清除,設備先隔離,由管理者核對後解除(§4.5)
+    quarantined = models.BooleanField(default=False)
+    quarantine_reason = models.CharField(max_length=200, blank=True)
     schedule_start = models.CharField(max_length=5, null=True, blank=True)   # "HH:MM",空值代表不限時段
     schedule_end = models.CharField(max_length=5, null=True, blank=True)
     utc_offset_minutes = models.SmallIntegerField(default=480)
@@ -731,11 +777,16 @@ class Batch(models.Model):
     name = models.CharField(max_length=100)
     kind = models.CharField(max_length=10, choices=[(k, k) for k in PROFILES])
     archived = models.BooleanField(default=False)
+    # 使用者指定的設備;空值代表由平台分配。指定的設備撤銷後,改由其他設備接手
+    node = models.ForeignKey(Node, on_delete=models.SET_NULL, null=True, blank=True, related_name="targeted_batches")
+    approved_at = models.DateTimeField(null=True, blank=True)    # 管理者核准時間;免核准時於送出時填入
+    review_note = models.CharField(max_length=200, blank=True)   # 管理者核准或駁回時的說明
     created_at = models.DateTimeField(auto_now_add=True)
 
 
 class Job(models.Model):
     class Status(models.TextChoices):
+        REVIEW = "review", "待核准"
         QUEUED = "queued", "排隊中"
         LOADING = "loading", "準備中"
         RUNNING = "running", "執行中"
@@ -743,9 +794,11 @@ class Job(models.Model):
         COMPLETED = "completed", "已完成"
         FAILED = "failed", "失敗"
         CANCELLED = "cancelled", "已取消"
+        REJECTED = "rejected", "未核准"
 
     ACTIVE = ("loading", "running")
     PENDING = ("queued", "retrying")
+    FINISHED = ("completed", "failed", "cancelled", "rejected")
 
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     batch = models.ForeignKey(Batch, on_delete=models.CASCADE, related_name="jobs")
@@ -771,7 +824,7 @@ class Job(models.Model):
 
 
 class Attempt(models.Model):
-    """一次派工。租約到期或節點停止後結束,工作重新排隊。"""
+    """一次派工。完成、執行失敗、使用者取消或租約逾時後結束。"""
 
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     job = models.ForeignKey(Job, on_delete=models.CASCADE, related_name="attempts")
@@ -930,22 +983,29 @@ class Event(models.Model):
 
 | 模型 | 狀態 | 意義 |
 |---|---|---|
+| Job | `review` | 等待管理者核准(`JOB_REQUIRE_APPROVAL`,管理員送出者免核准) |
 | Job | `queued` → `loading` → `running` → `completed` | 排隊 → 下載輸入與載入模型 → GPU 運算 → 完成 |
-| Job | `retrying` | 上一次執行中斷,等待其他設備接手 |
-| Job | `failed` | 已達重試上限(`MAX_JOB_ATTEMPTS`,預設 3) |
+| Job | `retrying` | Agent 回報執行失敗(容器已移除),等待其他設備接手 |
+| Job | `failed` | 已達重試上限(`MAX_JOB_ATTEMPTS`,預設 3),或執行中設備失聯、狀態不明而不自動重跑;可手動重送 |
 | Job | `cancelled` | 使用者取消,不自動重試,可手動重送 |
-| Attempt | `outcome` = `succeeded` / `failed` / `expired` / `cancelled` | 成功 / 執行失敗 / 租約逾時 / 機主收回或使用者取消 |
+| Job | `rejected` | 管理者未核准,`error` 帶駁回理由,不可重送 |
+| Batch | `approved_at` | 管理者核准時間;免核准時為送出時間,待核准時為 `null` |
+| Batch | `node` | 使用者指定的設備;`null` 代表由平台分配 |
+| Attempt | `outcome` = `succeeded` / `failed` / `expired` / `cancelled` | 成功 / 執行失敗(含機台立即停止) / 租約逾時(設備失聯) / 使用者取消 |
 | User | `student_id` | 登入識別;教職員為員工編號,正規化為大寫英數字 |
 | User | `is_active` | 停用或尚未核可的帳號無法登入 |
-| Node | `sharing` | 機主於網站開啟分享 |
+| Node | `sharing` | 管理單位於網站開啟分享 |
 | Node | `local_enabled` | 機台端 `agent enable`(心跳回報) |
-| Node | `allow_rental` | 機主另行同意接受互動式租借(§4.10) |
+| Node | `allow_rental` | 管理單位另行開啟互動式租借(§4.10) |
 | Node | `revoked` | 已撤銷,token 失效 |
+| Node | `quarantined` | 執行中失聯而隔離,不派工也不租借,由管理者核對後解除;原因記於 `quarantine_reason` |
 | Rental | `queued` → `starting` → `active` → `ending` → `ended` | 排隊 → 設備啟動容器 → 使用中 → 停止中 → 已結束 |
 | Rental | `expired` / `failed` / `cancelled` | 時數到期 / 啟動失敗或設備失聯 / 使用者取消 |
 | UsageSample | `state` = `busy` / `rented` / `idle` / `paused` / `offline` | 執行工作 / 租借中 / 閒置可用 / 未開放 / 離線 |
 
-節點要同時 `sharing`、`local_enabled`、未 `revoked` 且在開放時段內才會取得工作;
+節點要同時 `sharing`、`local_enabled`、未 `revoked`、未 `quarantined` 且在開放時段內才會取得新工作;
+這些條件只決定是否派新工作,進行中的工作照常完成(§4.5)。
+使用者指定設備的批次(`Batch.node`)只派給該設備;指定的設備撤銷後改由其他設備接手。
 要再加上 `allow_rental` 才會取得互動式租借。一台節點同時只會有一件工作或一段租借。
 
 ## 4.2 API 資料格式
@@ -960,9 +1020,11 @@ class Event(models.Model):
   "nodes": [{"id": "…", "name": "實驗室 RTX 3090", "owner_name": "王老師", "is_mine": false,
              "gpu_name": "NVIDIA RTX 3090", "memory_mb": 24576, "kinds": ["asr", "upscale"],
              "sharing": true, "local_enabled": true, "revoked": false,
+             "quarantined": false, "quarantine_reason": "",
              "schedule_start": "18:00", "schedule_end": "23:00", "utc_offset_minutes": 480,
              "telemetry": {"gpu_utilization": 42, "memory_used_mb": 3011}, "last_seen": "…+08:00"}],
-  "batches": [{"id": "…", "name": "課堂錄音", "kind": "asr", "archived": false, "created_at": "…",
+  "batches": [{"id": "…", "name": "課堂錄音", "kind": "asr", "node_id": null, "node_name": null,
+               "archived": false, "created_at": "…",
                "jobs": [{"id": "…", "batch_id": "…", "kind": "asr", "profile": "whisper-small-v1",
                          "filename": "lecture.wav", "input_bytes": 1048576, "status": "running",
                          "stage": "GPU 運算中", "progress": null, "attempt_count": 1, "error": "",
@@ -970,7 +1032,7 @@ class Event(models.Model):
                                         "media_type": "text/plain", "size": 2048}],
                          "created_at": "…", "completed_at": null}]}],
   "rentals": [{"id": "…", "workspace": "pytorch", "workspace_label": "PyTorch 訓練環境",
-               "image": "powershare/workspace-pytorch:2.4-cu124", "minutes": 60, "purpose": "專題訓練",
+               "image": "powershare/workspace-pytorch:2.7-cu128", "minutes": 60, "purpose": "專題訓練",
                "status": "active", "node_name": "實驗室 RTX 3090", "connect_url": "https://…",
                "connect_token": "…", "connection": {}, "seconds_left": 2280.0,
                "created_at": "…", "started_at": "…", "expires_at": "…", "ended_at": null,
@@ -1010,11 +1072,11 @@ class Event(models.Model):
 ```json
 // GET /api/tasks(公開的任務目錄與租借環境)
 {
-  "tasks": [{"kind": "train", "label": "機器學習訓練", "profile": "pytorch-2.4-train-v1",
+  "tasks": [{"kind": "train", "label": "模型訓練", "profile": "pytorch-2.7-train-v1",
              "status": "planned", "inputs": "…", "artifacts": ["model.safetensors"],
-             "min_vram_mb": 12288, "note": "…"}],
+             "min_vram_mb": 10240, "note": "…"}],
   "workspaces": [{"key": "pytorch", "label": "PyTorch 訓練環境",
-                  "image": "powershare/workspace-pytorch:2.4-cu124", "status": "planned",
+                  "image": "powershare/workspace-pytorch:2.7-cu128", "status": "planned",
                   "entry": "jupyter", "min_vram_mb": 8192, "note": "…"}]
 }
 ```
@@ -1037,15 +1099,15 @@ class Event(models.Model):
 | POST | `/api/auth/logout` | — | `204` | 需登入 |
 | GET | `/api/auth/me` | — | `User` | 需登入 |
 | POST | `/api/auth/password` | `{current_password, new_password}` | `204` | 需登入 |
-| POST | `/api/batches` | multipart:`kind`、`name`、`files` | `201` `Batch` | 需登入 |
+| POST | `/api/batches` | multipart:`kind`、`name`、`files`、`node?` | `201` `Batch` | 需登入 |
 | GET | `/api/batches/{id}/download` | — | ZIP | 需登入(限本人) |
 | POST | `/api/jobs/{id}/cancel` | — | `Job` | 需登入(限本人) |
 | POST | `/api/jobs/{id}/retry` | — | `Job` | 需登入(限本人) |
 | GET | `/api/jobs/{id}/input` | — | 原始檔案 | 需登入(限本人) |
 | GET | `/api/artifacts/{id}` | — | 成果檔案 | 需登入(限本人) |
 | GET | `/api/tasks` | — | `{tasks, workspaces}` | 公開 |
-| POST | `/api/pairing-codes` | — | `{code, expires_at}` | 需登入 |
-| PATCH | `/api/nodes/{id}` | `{name?, sharing?, allow_rental?, revoked?, schedule_start?, schedule_end?, utc_offset_minutes?}` | `Node` | 需登入(限機主) |
+| POST | `/api/pairing-codes` | — | `{code, expires_at}` | 管理員 |
+| PATCH | `/api/nodes/{id}` | `{name?, sharing?, allow_rental?, revoked?, quarantined?, schedule_start?, schedule_end?, utc_offset_minutes?}` | `Node` | 管理員(任一管理員可調整任一設備) |
 | GET | `/api/usage/summary` | `?hours=`(1–72) | 見 §4.2 | 需登入 |
 | GET | `/api/usage/nodes/{id}` | `?hours=` | `{node, series}` | 需登入 |
 | GET | `/api/usage/export` | `?days=`(1–365)、`?node=` | CSV | 需登入 |
@@ -1054,6 +1116,8 @@ class Event(models.Model):
 | POST | `/api/rentals/{id}/cancel` | — | `Rental` | 需登入(限本人) |
 | GET | `/api/admin/overview` | — | 見 §4.12 | 管理員 |
 | PATCH | `/api/admin/users/{id}` | `{is_active?, is_admin?, role?, max_running?, daily_limit?}` | `User` | 管理員 |
+| POST | `/api/admin/batches/{id}/approve` | `{note?}` | `Batch` | 管理員 |
+| POST | `/api/admin/batches/{id}/reject` | `{note?}` | `Batch` | 管理員 |
 | POST | `/api/agent/pair` | `{code, name, gpu_uuid, gpu_name, memory_mb, capabilities, environment}` | `{node_id, token}` | 配對碼 |
 | POST | `/api/agent/heartbeat` | `{attempt_id?, rental_id?, local_enabled, capabilities?, environment?, telemetry?, stage?, progress?}` | `{stop, lease_seconds, sharing, within_schedule}` | 節點 token |
 | POST | `/api/agent/claim` | — | `{assignment}` 或 `{assignment: null}` | 節點 token |
@@ -1072,6 +1136,9 @@ class Event(models.Model):
 * `claim` 的 `assignment` 欄位:`{attempt_id, job_id, kind, profile, input_url, input_bytes, lease_seconds}`。
 * `rentals/claim` 的 `rental` 欄位:`{rental_id, workspace, kind, image, entry, prepare, minutes, lease_seconds}`。
 * 心跳的 `stop` 針對該次回報的項目:帶 `attempt_id` 時指工作,帶 `rental_id` 時指租借容器。
+  設備收回時進行中的工作照常續約;`sharing`(隔離期間亦為 false)與 `within_schedule` 只決定是否領取新工作。
+* `PATCH /api/nodes/{id}` 的 `quarantined` 只接受 `false`(解除隔離),隔離只由平台在設備失聯時設定。
+* `POST /api/batches` 的 `node` 為設備 UUID,須為未撤銷且已通過該任務自我測試的設備,否則回 `VALIDATION_ERROR`;省略代表由平台分配。
 
 ## 4.4 錯誤回傳格式
 
@@ -1100,6 +1167,7 @@ raise ApiError("超過每日上限", code="QUOTA_EXCEEDED", status_code=429)
 | `NOT_FOUND` | 404 | 資源不存在,或非本人 / 非本機台的資源 |
 | `ATTEMPT_NOT_ACTIVE` | 409 | 該次執行已結束,結果不予採用 |
 | `JOB_NOT_ACTIVE` / `JOB_NOT_RETRYABLE` | 409 | 工作已結束 / 不可重送 |
+| `BATCH_NOT_PENDING` | 409 | 批次沒有待核准的工作(已核准或已駁回) |
 | `NODE_EXISTS` | 409 | 這張 GPU 已登錄過 |
 | `RENTAL_TOO_LONG` | 400 | 租借時數超過單次上限(§4.10) |
 | `RENTAL_ALREADY_OPEN` | 409 | 已有一段進行中的租借 |
@@ -1126,7 +1194,8 @@ from django.db.models import Count, Max, Q
 from django.utils import timezone
 
 from core.exceptions import ApiError
-from core.models import Attempt, Event, Job, Node, Rental
+from core.models import Attempt, Batch, Event, Job, Node, Rental
+from core.profiles import capability_verified
 
 
 def record(kind: str, message: str, *, user=None, node=None, job=None) -> None:
@@ -1146,7 +1215,22 @@ def within_schedule(node: Node, now=None) -> bool:
 
 
 def node_accepts_work(node: Node) -> bool:
-    return bool(node.sharing and node.local_enabled and not node.revoked and within_schedule(node))
+    """是否派「新」工作給這台節點。已在執行的工作不受影響,見 renew_lease。"""
+    return bool(
+        node.sharing and node.local_enabled and not node.revoked and not node.quarantined
+        and within_schedule(node)
+    )
+
+
+def needs_review(user) -> bool:
+    """送出的工作是否須先經管理者核准。管理員自己送出的工作免核准。"""
+    return bool(settings.JOB_REQUIRE_APPROVAL and not user.is_staff)
+
+
+def quarantine_node(node: Node, reason: str) -> None:
+    """隔離設備:不再派工或租借,直到管理者核對後於管理台解除。"""
+    Node.objects.filter(pk=node.pk).update(quarantined=True, quarantine_reason=reason[:200])
+    record("node", f"{node.name} 已隔離:{reason}", user=node.owner, node=node)
 
 
 def end_attempt(attempt: Attempt, outcome: str, error: str = "", *, now=None) -> None:
@@ -1157,7 +1241,7 @@ def end_attempt(attempt: Attempt, outcome: str, error: str = "", *, now=None) ->
 
 
 def requeue_or_fail(job: Job, reason: str) -> None:
-    """接力重試:未達上限則重新排隊,達上限標為失敗。"""
+    """Agent 回報失敗(容器已停止並移除)時使用:未達上限則重新排隊,達上限標為失敗。"""
     if job.attempt_count >= settings.MAX_JOB_ATTEMPTS:
         job.status = Job.Status.FAILED
         job.error = reason[:400]
@@ -1183,7 +1267,7 @@ def claim_job(node: Node) -> Attempt | None:
     if Rental.objects.filter(node=node, status__in=Rental.ON_NODE).exists():
         return None   # 互動式租借期間整台設備由租借者使用(§4.10)
 
-    kinds = [kind for kind in node.capabilities if node.capabilities[kind].get("cuda_verified")]
+    kinds = [kind for kind in node.capabilities if capability_verified(kind, node.capabilities[kind])]
     if not kinds:
         return None
 
@@ -1195,9 +1279,15 @@ def claim_job(node: Node) -> Attempt | None:
         if row["running"] >= row["user__max_running"]
     ]
 
+    # 指定設備的批次只派給該設備;指定的設備已撤銷時改由其他設備接手。
+    # 篩選會關聯到 Batch,以 of 限定只鎖工作與使用者,避免鎖住整批而讓其他設備無法同時領取同批工作
     job = (
-        Job.objects.select_for_update(skip_locked=True)
+        Job.objects.select_for_update(skip_locked=True, of=("self", "user"))
         .filter(status__in=Job.PENDING, kind__in=kinds)
+        .filter(
+            Q(batch__node_id__isnull=True) | Q(batch__node_id=node.pk)
+            | Q(batch__node_id__in=Node.objects.filter(revoked=True).values("pk"))
+        )
         .exclude(user_id__in=over_limit)
         .select_related("user")
         .order_by("user__last_dispatch", "created_at")
@@ -1224,7 +1314,10 @@ def claim_job(node: Node) -> Attempt | None:
 
 @transaction.atomic
 def renew_lease(node: Node, attempt_id, stage: str | None, progress: float | None) -> bool:
-    """續約成功回傳 True;attempt 已結束、節點已關閉分享或不在開放時段時回傳 False,Agent 應立即停止容器。"""
+    """續約成功回傳 True;attempt 已結束(例如使用者取消)時回傳 False,Agent 應立即停止容器。
+
+    設備收回(關閉分享、機台 stop、離開開放時段)只停止派新工作,進行中的工作照常續約,完成後才釋放設備。
+    """
     attempt = (
         Attempt.objects.select_for_update()
         .filter(pk=attempt_id, node=node, ended_at__isnull=True)
@@ -1232,10 +1325,6 @@ def renew_lease(node: Node, attempt_id, stage: str | None, progress: float | Non
         .first()
     )
     if attempt is None:
-        return False
-    if not node_accepts_work(node):
-        end_attempt(attempt, "cancelled", "機主已停止分享")
-        requeue_or_fail(attempt.job, "機主收回設備,工作重新排隊")
         return False
 
     attempt.lease_until = timezone.now() + timedelta(seconds=settings.LEASE_SECONDS)
@@ -1246,7 +1335,7 @@ def renew_lease(node: Node, attempt_id, stage: str | None, progress: float | Non
     if stage and job.stage != stage:
         job.stage = stage
         updates.append("stage")
-    if job.status != Job.Status.RUNNING and stage in ("GPU 運算中", "上傳結果"):
+    if job.status != Job.Status.RUNNING and stage in ("GPU 運算中", "CPU 運算中", "上傳結果"):
         job.status = Job.Status.RUNNING
         updates.append("status")
     if progress is not None:
@@ -1302,10 +1391,12 @@ def fail_attempt(node: Node, attempt_id, reason: str) -> None:
 
 
 def expire_leases() -> int:
-    """由排程器每秒呼叫。租約逾時代表節點失聯,工作重新排隊。"""
+    """由排程器每秒呼叫。租約逾時代表設備失聯,平台無法確認工作是否已停止、容器是否已清除:
+    工作標為失敗且不自動重跑,設備隔離至管理者核對後解除。使用者可在確認後自行重送。
+    """
     now = timezone.now()
     expired = list(
-        Attempt.objects.filter(ended_at__isnull=True, lease_until__lt=now).select_related("job", "node")
+        Attempt.objects.filter(ended_at__isnull=True, lease_until__lt=now).select_related("job", "node__owner")
     )
     for attempt in expired:
         with transaction.atomic():
@@ -1313,7 +1404,15 @@ def expire_leases() -> int:
             if fresh is None:
                 continue
             end_attempt(fresh, "expired", "租約逾時")
-            requeue_or_fail(attempt.job, "設備失去聯繫,工作重新排隊")
+            job = Job.objects.select_for_update().select_related("user").get(pk=attempt.job_id)
+            job.status = Job.Status.FAILED
+            job.error = "設備失去聯繫,無法確認執行狀態,平台未自動重跑;可確認後重新送出"
+            job.stage = "已結束"
+            job.progress = None
+            job.completed_at = now
+            job.save(update_fields=["status", "error", "stage", "progress", "completed_at"])
+            record("job", f"{job.filename}:設備失去聯繫,未自動重跑", user=job.user, node=attempt.node, job=job)
+            quarantine_node(attempt.node, f"執行 {job.filename} 時失去聯繫,待管理者核對容器已清除")
     return len(expired)
 
 
@@ -1330,7 +1429,7 @@ def cancel_job(user, job_id) -> Job:
     job = Job.objects.select_for_update().filter(pk=job_id, user=user).first()
     if job is None:
         raise ApiError("找不到這件工作", code="NOT_FOUND", status_code=404)
-    if job.status in (Job.Status.COMPLETED, Job.Status.FAILED, Job.Status.CANCELLED):
+    if job.status in Job.FINISHED:
         raise ApiError("這件工作已結束", code="JOB_NOT_ACTIVE", status_code=409)
 
     active = Attempt.objects.select_for_update().filter(job=job, ended_at__isnull=True).first()
@@ -1346,21 +1445,53 @@ def cancel_job(user, job_id) -> Job:
 
 @transaction.atomic
 def retry_job(user, job_id) -> Job:
-    job = Job.objects.select_for_update().filter(pk=job_id, user=user).first()
+    """重送失敗或已取消的工作。批次尚未經管理者核准時,重送後回到待核准。"""
+    job = Job.objects.select_for_update().filter(pk=job_id, user=user).select_related("batch").first()
     if job is None:
         raise ApiError("找不到這件工作", code="NOT_FOUND", status_code=404)
     if job.status not in (Job.Status.FAILED, Job.Status.CANCELLED):
         raise ApiError("只有失敗或已取消的工作可以重送", code="JOB_NOT_RETRYABLE", status_code=409)
 
-    job.status = Job.Status.QUEUED
+    review = job.batch.approved_at is None and needs_review(user)
+    job.status = Job.Status.REVIEW if review else Job.Status.QUEUED
     job.attempt_count = 0
     job.error = ""
-    job.stage = "等待可用設備"
+    job.stage = "等待管理者核准" if review else "等待可用設備"
     job.progress = None
     job.completed_at = None
     job.save(update_fields=["status", "attempt_count", "error", "stage", "progress", "completed_at"])
     record("job", f"{job.filename} 重新送出", user=user, job=job)
     return job
+
+
+@transaction.atomic
+def review_batch(admin, batch_id, approve: bool, note: str = "") -> Batch:
+    """管理者核准或駁回一個批次中所有待核准的工作。核准後進入派工佇列,駁回後不可重送。"""
+    batch = Batch.objects.select_for_update().filter(pk=batch_id).select_related("user").first()
+    if batch is None:
+        raise ApiError("找不到這個批次", code="NOT_FOUND", status_code=404)
+    jobs = Job.objects.select_for_update().filter(batch=batch, status=Job.Status.REVIEW)
+    count = len(jobs)
+    if not count:
+        raise ApiError("這個批次沒有待核准的工作", code="BATCH_NOT_PENDING", status_code=409)
+
+    now = timezone.now()
+    batch.review_note = note[:200]
+    if approve:
+        batch.approved_at = now
+        Job.objects.filter(pk__in=[job.pk for job in jobs]).update(
+            status=Job.Status.QUEUED, stage="等待可用設備",
+        )
+        message = f"{batch.name} 經管理者 {admin.student_id} 核准,{count} 件工作進入佇列"
+    else:
+        Job.objects.filter(pk__in=[job.pk for job in jobs]).update(
+            status=Job.Status.REJECTED, stage="已結束", completed_at=now,
+            error=f"管理者未核准:{note}"[:400] if note else "管理者未核准",
+        )
+        message = f"{batch.name} 未獲管理者 {admin.student_id} 核准" + (f":{note}" if note else "")
+    batch.save(update_fields=["approved_at", "review_note"])
+    record("review", message, user=batch.user)
+    return batch
 
 
 def check_daily_quota(user, file_count: int) -> None:
@@ -1376,7 +1507,16 @@ def check_daily_quota(user, file_count: int) -> None:
 
 * 同一節點、同一工作各自只能有一個未結束的 `Attempt`(資料庫條件式唯一索引)。
 * 派工在交易內鎖定節點;排序依 `User.last_dispatch`、建立時間,達到同時執行上限的使用者跳過。
-* 租約 20 秒,Agent 每 5 秒續約;逾時、機主收回或節點失聯都會結束該次執行並重新排隊。
+* 租約 20 秒,Agent 每 5 秒續約。
+* Agent 回報失敗(`fail`)時容器已確認移除,工作重新排隊,含首次最多 `MAX_JOB_ATTEMPTS` 次。
+* 租約逾時代表設備失聯,平台無法確認工作已停止、容器已清除:工作標為 `failed` 且不自動重跑,
+  設備設為 `quarantined`,由管理者核對後於管理台解除;使用者可自行重送。
+* 設備收回(關閉分享、機台 `stop`、離開開放時段)只停止派新工作,進行中的工作照常續約直到完成;
+  機台 `stop --now` 立即停止容器並以 `fail` 回報,工作重新排隊。
+* `JOB_REQUIRE_APPROVAL`(預設 `1`)開啟時,一般使用者送出的工作先為 `review`,管理者核准整批後才進入佇列(§4.12)。
+* 指定設備的批次只派給該設備;指定的設備撤銷後由其他設備接手。派工以 `select_for_update(of=("self", "user"))`
+  只鎖工作與使用者,不鎖批次,同一批的工作仍可由多台設備同時領取。
+* 能力判斷用 `profiles.capability_verified`:GPU 任務看 `cuda_verified`,CPU 任務看 `cpu_verified`。
 * 完成與失敗回報都會再次確認租約仍有效,逾時後送達的結果回 `ATTEMPT_NOT_ACTIVE`。
 * 節點上有進行中的互動式租借時不派工(§4.10);租借流程本身實作於 `core/rentals.py`,不改動本協定。
 
@@ -1388,14 +1528,21 @@ Agent 只發出 outbound 請求,機台零 inbound port。流程:
 2. 使用者於 `/nodes/` 取得一次性配對碼(10 分鐘有效),機台執行 `agent pair` 取得節點 token。
 3. `agent run` 每 5 秒送心跳;心跳回傳 `stop` 為 true 時立即停止容器。
 4. 機台 `agent enable` 且網站分享開啟時才會 `claim`;取得工作後下載輸入、執行容器、上傳成果。
-5. 續約失敗或本機 `stop` 時,watchdog 立即停止容器,平台端由租約逾時重新排隊。
+5. 本機 `stop` 只停止領取新工作,進行中的工作完成後才釋放;`stop --now` 或程式結束時 watchdog 立即停止容器,
+   確認本機沒有殘留的工作容器後以 `fail` 回報,工作重新排隊。
+6. 續約失敗時 watchdog 立即停止容器但不回報,平台端依租約逾時處理(工作不重跑、設備隔離);
+   容器無法確認已移除時同樣不回報。
 
-只有 `capabilities` 通過驗證(模型版本相符且 `cuda_verified` 為 true)的任務類型會被接受,
-未通過自我測試的 GPU 無法配對,也無法在心跳中宣稱能力。
+只有 `capabilities` 通過驗證的任務類型會被接受:模型版本相符,且 GPU 任務的 `cuda_verified`、
+CPU 任務的 `cpu_verified` 為 true。未通過自我測試的設備無法配對,也無法在心跳中宣稱能力。
+
+**沒有獨立顯卡的設備(`--cpu`)**:`doctor`、`prepare`、`pair` 加上 `--cpu` 時不讀取 GPU,只準備 CPU 任務。
+設備識別碼存在 Agent 資料夾的 `cpu_id`,`gpu_name` 以 `CPU` 開頭,記憶體為系統記憶體。
+CPU 任務的容器不掛載 GPU,其他隔離參數與 GPU 任務相同;自我測試為加總 0 至 1023,結果須為 523776。
 
 **互動式租借共用同一條通道(§4.10)**
 
-* 機主開啟 `allow_rental` 後,Agent 另行呼叫 `POST /api/agent/rentals/claim`;
+* 管理單位開啟 `allow_rental` 後,Agent 另行呼叫 `POST /api/agent/rentals/claim`;
   該節點有進行中的工作或租借時一律回 `{"rental": null}`。
 * 領取後啟動租借映像並備妥連線通道,以 `POST /api/agent/rentals/{id}/ready` 回報 `connect_url`
   與 `connect_token`;逾 `RENTAL_START_SECONDS`(預設 180 秒)未回報即退回佇列。
@@ -1478,9 +1625,9 @@ try {
 | 頁面 | 模組 | 端點與更新頻率 |
 |---|---|---|
 | 工作台 `/workbench/` | `workbench.js` | 每 3 秒同時取 `/api/state` 與 `/api/rentals`;環境選單由 `workspaces` 中帶 `kind` 者產生(各項一致呈現,尚未建置完成者於選單下方說明,送出時由後端擋下),並顯示建置進度與連線資訊 |
-| 我的設備 `/nodes/` | `nodes.js` | `pollState()`;`PATCH /api/nodes/{id}` 切換 `sharing` 與 `allow_rental` |
+| 校內設備 `/nodes/` | `nodes.js` | `pollState()`;管理員以 `PATCH /api/nodes/{id}` 切換 `sharing` 與 `allow_rental`,一般使用者只看狀態 |
 | 儀表板 `/dashboard/` | `dashboard.js` | 每 5 秒 `/api/usage/summary`;曲線以內嵌 SVG 繪製,不使用外部圖表套件 |
-| 管理台 `/manage/` | `manage.js` | 每 10 秒 `/api/admin/overview`;`PATCH /api/admin/users/{id}` 核可與調整配額 |
+| 管理台 `/manage/` | `manage.js` | 每 10 秒 `/api/admin/overview`;`PATCH /api/admin/users/{id}` 核可與調整配額;`PATCH /api/nodes/{id}` 調整設備分享、租借、開放時段與撤銷(編輯時段時暫停重繪) |
 | 自由租借 `/rentals/` | `rentals.js` | 每 5 秒 `/api/rentals`;只列 `kind` 為 null 的通用環境,並顯示所有工作階段紀錄 |
 | 即時看板 `/display/` | `display.js` | `pollState()`,大螢幕用 |
 | 服務說明 `/` | 無 | 公開頁面,純靜態內容 |
@@ -1538,8 +1685,8 @@ try {
 |---|---|---|
 | 送出內容 | 檔案 | 環境與時數 |
 | 執行內容 | 平台定義的流程 | 使用者自行於容器內操作 |
-| 結束條件 | 工作完成 | 時數到期、使用者結束或機主收回 |
-| 中斷處理 | 自動重新排隊(最多三次) | 建置中退回佇列;使用中標記 `failed`(容器狀態無法轉移) |
+| 結束條件 | 工作完成 | 時數到期、使用者結束或設備收回 |
+| 中斷處理 | 回報失敗時重新排隊(最多三次);失聯時不重跑並隔離設備 | 建置中退回佇列;使用中標記 `failed`(容器狀態無法轉移) |
 | 設備範圍 | 所有分享中的設備 | 另行開啟 `allow_rental` 的設備 |
 
 **限制**(`backend/config/settings.py`)
@@ -1586,7 +1733,7 @@ try {
 | 設定 | 預設 | 意義 |
 |---|---|---|
 | `REGISTRATION_OPEN` | `1` | 設為 `0` 時關閉自行註冊,只接受管理者建立的帳號 |
-| `REGISTRATION_REQUIRE_APPROVAL` | `0` | 設為 `1` 時註冊的帳號先停用,由管理者於管理台或 Admin 核可後啟用 |
+| `REGISTRATION_REQUIRE_APPROVAL` | `1` | 註冊的帳號先停用,由管理者於管理台或 Admin 核可後啟用;設為 `0` 則註冊後立即可用 |
 | `PASSWORD_MIN_LENGTH` | `6` | 密碼最短長度;大寫與數字為必要條件,不受此設定影響 |
 | `ADMIN_INVITE_CODE` | 空字串 | 設定後,註冊時填入相同的碼即建立為管理員;留空代表關閉此管道 |
 
@@ -1608,20 +1755,46 @@ try {
 
 ## 4.12 管理台
 
-管理員(`is_staff`)專用,供承辦團隊查看所有註冊帳號與全平台使用情形,實作於 `core/views/manage.py`,
+管理員(`is_staff`)專用,供管理單位審核帳號、管理校內設備並查看全平台使用情形,實作於 `core/views/manage.py`,
 行為以 `tests/test_admin.py` 為準。
 
 | 方法 | 路徑 | 內容 |
 |---|---|---|
-| GET | `/api/admin/overview` | `summary`(帳號、設備、工作、租借統計)、`pending_users`、`users`(含每人工作數與設備數)、`jobs`(最近 50 件)、`rentals`、`events`、`usage`、`days` |
+| GET | `/api/admin/overview` | `summary`(帳號、設備、工作、租借統計,含 `jobs_review`、`nodes_quarantined`)、`pending_users`、`pending_batches`(待核准的批次)、`users`(含每人工作數與設備數)、`nodes`(所有未撤銷的設備)、`jobs`(最近 50 件)、`rentals`、`events`、`usage`、`days` |
+| PATCH | `/api/nodes/{id}` | `{sharing?, allow_rental?, revoked?, quarantined?, schedule_start?, schedule_end?}`(§4.3) |
+| POST | `/api/admin/batches/{id}/approve` | `{note?}`,批次中待核准的工作進入派工佇列 |
+| POST | `/api/admin/batches/{id}/reject` | `{note?}`,批次中待核准的工作標為 `rejected`,`note` 顯示給使用者 |
 | PATCH | `/api/admin/users/{id}` | `{is_active?, is_admin?, role?, max_running?, daily_limit?}` |
 
 * 非管理員存取一律回 `PERMISSION_DENIED`;`/manage/` 頁面的連結只對管理員顯示。
 * 管理員不能移除自己的管理權限或停用自己的帳號,避免平台沒有任何管理者。
-* 帳號調整會寫入事件紀錄(`kind="admin"`),可於管理台的近期事件查看。
+* 帳號調整會寫入事件紀錄(`kind="admin"`),設備的分享、租借、開放時段、撤銷、隔離與解除隔離寫入 `kind="node"`,
+  工作的核准與駁回寫入 `kind="review"`,可於管理台的近期事件查看。
+* 工作核准:`JOB_REQUIRE_APPROVAL`(預設 `1`,可由環境變數覆寫)開啟時,一般使用者送出的批次先為 `review`;
+  管理員送出的工作免核准。設為 `0` 則送出後直接排隊。行為以 `tests/test_review.py` 為準。
+* 設備隔離:執行中失聯的設備標為 `quarantined`,管理者確認機台上的工作容器已停止並移除後,
+  以 `PATCH /api/nodes/{id}` 帶 `{"quarantined": false}` 解除。
+* 設備由校方統一管理:配對碼只有管理員能產生,任一管理員都能調整任一設備,不限當初配對的帳號。
 * 這裡只呈現設備與工作的中繼資料(檔名、狀態、時間),不提供其他使用者的成果檔案下載。
 
 > 本節與 §4.9–§4.11 同為初步版本,尚未納入凍結範圍。
+
+## 4.13 檔案保存期限
+
+使用規範訂定上傳檔與運算成果保存一個月(暫定)。實作於 `core/retention.py`,行為以 `tests/test_retention.py` 為準。
+
+| 設定 | 預設 | 意義 |
+|---|---|---|
+| `FILE_RETENTION_DAYS` | `30` | 工作結束後保存的天數 |
+| `FILE_PURGE_SECONDS` | `3600` | 排程器檢查逾期檔案的間隔 |
+
+* 對象為已結束(完成、失敗、取消)且結束超過保存天數的工作;未記錄結束時間者以送出時間計算。排隊中或執行中的工作不受影響。
+* 刪除輸入檔與成果檔(含整批 ZIP 的來源),`Job` 與 `Batch` 紀錄保留;每個批次寫入一筆 `kind="retention"` 事件,
+  使用者與管理台的近期事件都查得到。
+* 清除後下載原始檔回 `NOT_FOUND`,重送回 `JOB_NOT_RETRYABLE`(訊息提示重新上傳)。
+* 排程器依 `FILE_PURGE_SECONDS` 定期執行;排程器未執行時可用 `python manage.py purge_files` 手動清除。
+
+> 本節為初步版本,尚未納入凍結範圍;保存天數待校方確認後調整設定即可。
 
 * * *
 # §5 資源安全與隔離設計
@@ -1632,18 +1805,22 @@ try {
 | 機制 | 做法 | 對外說明 |
 |---|---|---|
 | 平台代跑 | 任務類型與模型版本固定於任務目錄,使用者不能指定命令、映像或參數 | 代跑時執行的是平台自己的程式,不是使用者上傳的程式 |
-| 工作環境 | 只提供平台定義的映像;機主須另行開啟 `allow_rental`;容器限時、到期自動回收,結束時清除連線權杖 | 使用者只能在平台準備的環境內操作,且有時間上限 |
+| 工作環境 | 只提供平台定義的映像;管理單位須另行開啟 `allow_rental`;容器限時、到期自動回收,結束時清除連線權杖 | 使用者只能在平台準備的環境內操作,且有時間上限 |
 | 容器隔離 | 無網路、唯讀根檔案系統、移除 Linux capabilities、禁止提權、限制 CPU/RAM/PID | 工作容器碰不到主機系統,也無法對外連線 |
 | GPU 分配 | 以 `--gpus` 指派整張 GPU 給單一工作獨占 | Docker 無法限制 GPU 使用率與顯示記憶體,因此不與他人共用同一張卡 |
-| 機主控制 | 網站分享開關與機台 `stop` 皆立即停止容器,檔案重新排隊 | 機主隨時可以收回設備,不必等工作結束 |
-| 自我測試 | 只有通過 CUDA 自我測試、模型版本相符的設備能登錄與接單 | 不會把工作派給沒有能力完成的機器 |
+| 設備來源 | 配對碼限管理員產生,設備一律由校方管理單位登錄,不開放個人出租 | 不會有來路不明的個人電腦處理使用者的檔案 |
+| 收回控制 | 每日開放時段外不接單;網站分享開關與機台 `stop` 停止派新工作,進行中的工作完成後釋放;機台 `stop --now` 立即停止容器,工作重新排隊 | 管理單位隨時可以收回設備,急用時不必等工作結束 |
+| 失聯隔離 | 執行中失去心跳時不自動重跑,設備隔離至管理者確認容器已清除後解除 | 狀態不明時不冒然重啟,避免重複運算與資源衝突 |
+| 工作核准 | 一般使用者送出的工作須經管理者核准才排隊(`JOB_REQUIRE_APPROVAL`) | 每件代跑工作在執行前都經過人工確認 |
+| 自我測試 | 只有通過自我測試(GPU 任務為 CUDA 實跑,CPU 任務為固定資料加總)、模型版本相符的設備能登錄與接單 | 不會把工作派給沒有能力完成的機器 |
 | 網路方向 | 全部由機台主動 outbound,機台零 inbound port | 不需要在校園網路開放任何連接埠 |
 | 節點驗證 | 每台設備一把 token,只存雜湊,配對碼一次性且 10 分鐘有效,可撤銷 | 無法冒用其他設備的身分接單 |
 | 帳號發放 | 以學號自行註冊(學生 8 碼數字),或由管理者批次建立;密碼至少 6 碼且須含大寫與數字 | 每位使用者的操作可個別追溯 |
 | 管理權限 | 管理員由邀請碼或既有管理員指派;管理台只呈現中繼資料,不提供他人成果下載 | 管理權限不會因為註冊表單被自行取得 |
-| 註冊控管 | 可關閉自行註冊或改為須管理者核可;註冊依來源位址節流 | 需要時可只接受配發帳號 |
+| 註冊控管 | 預設須管理者核可,亦可關閉自行註冊;註冊依來源位址節流 | 需要時可只接受配發帳號 |
 | 登入保護 | 每學號每分鐘最多 10 次登入嘗試 | 降低密碼遭暴力破解的風險 |
 | 資料範圍 | 使用者只能存取自己的輸入與成果;租借的連線資訊只回傳給租借者本人 | 成果不會被其他使用者看到 |
+| 檔案保存 | 上傳檔與成果於工作結束後保存 30 天,到期自動清除並寫入事件紀錄(§4.13) | 檔案不會無限期留在平台上 |
 | 用量紀錄 | 只記錄設備層級的狀態與使用率,不含使用者上傳內容 | 儀表板看得到機器忙不忙,看不到別人處理什麼檔案 |
 | 錯誤資訊 | 對外環境關閉 DEBUG,錯誤只回代碼 | 不外洩原始碼、路徑與連線字串 |
 
@@ -1651,11 +1828,11 @@ try {
 也未寄送信箱驗證信。對外開放前應改為串接校內帳號登入,或關閉自行註冊改由承辦單位配發帳號(§4.11)。
 
 **誠實說明的限制**:本版以受管理且信任的校內設備為前提。Agent 回報的 CUDA 與硬體佐證
-無法抵抗惡意機主偽造;機主也可能接觸自己設備處理的檔案;管理者可查看全平台資料。
+無法抵抗設備端遭竄改後的偽造;設備管理單位技術上可接觸其設備處理中的檔案;管理者可查看全平台資料。
 試用請使用公開或已取得同意的素材。
 
 互動式租借的風險高於固定任務:容器內由使用者自行操作,隔離參數(是否給網路、可用資源、
-可掛載的目錄)與稽核方式尚未定案,正式開放前須與設備提供單位確認,並於 §4.10 補上結論。
+可掛載的目錄)與稽核方式尚未定案,正式開放前須與設備管理單位確認,並於 §4.10 補上結論。
 
 * * *
 
@@ -1677,7 +1854,7 @@ try {
 | 7 | 管理者報表 | Django Admin 可查詢各設備的執行次數與成功率 | 以 Admin 既有清單與篩選代替 |
 | 8 | 節點開放時段 | `schedule_start` / `schedule_end` 於網站可設定,超出時段不派工 | 僅提供分享開關,不做時段 |
 | 9 | 用量取樣與彙整(初步完成) | `tests/test_usage.py` 全數通過;排程器每 5 分鐘彙整,`aggregate_usage` 可手動重算 | — |
-| 10 | 互動式租借狀態機(初步完成) | `tests/test_rentals.py` 全數通過;逾時、到期與機主收回均正確結束 | — |
+| 10 | 互動式租借狀態機(初步完成) | `tests/test_rentals.py` 全數通過;逾時、到期與設備收回均正確結束 | — |
 | 11 | 租借配額與稽核 | 每人時數上限可由管理者依單位調整;租借的開始與結束皆留存事件 | 先以 `settings` 常數固定 |
 | 12 | 註冊與學號登入(初步完成) | `tests/test_auth.py` 全數通過;可切換關閉註冊或須核可 | — |
 | 14 | 管理台 API(初步完成) | `tests/test_admin.py` 全數通過;非管理員一律 403 | — |
@@ -1691,7 +1868,7 @@ try {
 | 2 | 模型與映像準備 | `agent prepare --kind asr` 與 `--kind upscale` 通過 CUDA 自我測試,記錄 image ID 與模型 SHA-256 | 先完成一種任務類型 |
 | 3 | 配對與接單 | `agent pair` 後 `run` + `enable`,網站可見設備在線並取得工作 | — |
 | 4 | 實跑兩種任務 | 送出 `demo-assets/` 的素材,成果可下載且內容正確 | 先完成一種任務類型,另一種列為待辦並登記於驗收表 |
-| 5 | 機主收回 | 網站 OFF 與本機 `stop` 都能在數秒內停止容器,工作由其他設備接手 | — |
+| 5 | 設備收回 | 網站 OFF 與本機 `stop` 後不再接新工作、進行中的工作完成後釋放;`stop --now` 數秒內停止容器,工作由其他設備接手 | — |
 | 6 | 資源限制 | `docker stats` 可見容器受限於 `AGENT_CPU_LIMIT` 與 `AGENT_MEM_LIMIT_GB` | 手動 `docker run` 驗證參數 |
 | 7 | 多 GPU 主機 | 每張卡以不同 `--dir` 與 `--gpu` 各自接單 | 單卡即可,多卡列為後續 |
 | 8 | 新增任務類型 | 依 §1.2 目錄補上容器與模型固定作業,`prepare` 通過自我測試後把 `status` 改為 `available` | 先完成一種(建議 `render`),其餘維持 `planned` |
@@ -1706,7 +1883,7 @@ try {
 | 2 | 設備頁(已完成) | 可取得配對碼、開關分享、查看平台設備狀態 | — |
 | 3 | 大螢幕(已完成) | 顯示各設備即時使用率與佇列統計 | — |
 | 4 | 上傳體驗 | 顯示上傳進度、拖放檔案、超過限制時即時提示 | 僅顯示送出後的結果 |
-| 5 | 開放時段設定 | 機主可於設備頁設定每日開放時段 | 由管理者於 Admin 設定 |
+| 5 | 開放時段設定 | 管理員可於管理台設定每日開放時段 | 由管理者於 Django Admin 設定 |
 | 6 | AI 助理對話框 | 顯示 AI 回覆與助理代為送出的批次 | — |
 | 7 | 使用報告頁 | 批次完成後顯示摘要與各設備的執行紀錄 | 先顯示原始數值 |
 | 8 | 閒置算力儀表板(初步完成) | `/dashboard/` 顯示各機台狀態、使用率曲線與每日用量,可匯出 CSV | — |
@@ -1746,7 +1923,7 @@ try {
 ```
 1. 以學號註冊帳號並登入(或使用管理者配發的帳號)
      ↓
-2. 機主於 /nodes/ 開啟分享,機台 agent enable
+2. 管理員於 /nodes/ 或管理台開啟分享,機台 agent enable
      ↓
 3. 於 /dashboard/ 確認設備狀態為「閒置可用」
      ↓
@@ -1760,7 +1937,7 @@ try {
      ↓
 8. 於 /dashboard/ 確認當日用量已累計,並匯出 CSV
      ↓
-9. 機主開啟「接受租借」→ 使用者於 /workbench/ 建立任務環境 → 看到建置進度 → 取得連線資訊 → 進去執行 → 結束
+9. 管理員開啟「接受租借」→ 使用者於 /workbench/ 建立任務環境 → 看到建置進度 → 取得連線資訊 → 進去執行 → 結束
      ↓
 10. 檢視 AI 生成的使用報告
 ```
@@ -1769,9 +1946,9 @@ try {
 
 | 驗收項 | 條件 | 降級方案 |
 |---|---|---|
-| 派工與重試 | 重疊送件、逾時、機主收回三種情境行為正確 | 以 `pytest` 結果佐證,實機補測 |
+| 派工與重試 | 重疊送件、回報失敗、失聯隔離、設備收回四種情境行為正確 | 以 `pytest` 結果佐證,實機補測 |
 | GPU 實跑 | 成果由具 CUDA 的容器產生,`metrics.cuda_verified` 為 true | — |
-| 機主收回 | 關閉分享後數秒內容器停止,檔案重新排隊 | — |
+| 設備收回 | 關閉分享後不再派新工作,進行中的工作完成後釋放;`stop --now` 數秒內停止容器並重新排隊 | — |
 | 多機同時執行 | 兩個帳號送件時三台設備同時執行 | 兩台設備,於報告註明 |
 | 對外部署 | 經 HTTPS tunnel 完成一次完整流程 | — |
 | 用量與儀表板 | 執行後儀表板的狀態、使用率與當日用量正確,CSV 可匯出 | 以測試資料驗證彙整邏輯 |
@@ -1785,8 +1962,8 @@ try {
 
 | 風險 | 問題描述 | 因應方案 |
 |---|---|---|
-| 機主信任 | 機主可能接觸自己設備處理的檔案 | 明確告知使用者;試用使用公開或已同意的素材(§5) |
-| 惡意機主偽造回報 | Agent 佐證無法遠端認證 | 限受管理的校內設備;成果異常可回報並重送 |
+| 設備端信任 | 設備管理單位可能接觸設備處理中的檔案 | 明確告知使用者;試用使用公開或已同意的素材;檔案保存 30 天後自動清除(§5、§4.13) |
+| 設備端偽造回報 | Agent 佐證無法遠端認證 | 限受管理的校內設備;成果異常可回報並重送 |
 | GPU 環境差異 | 驅動、CUDA、WSL2 設定不一致導致 `prepare` 失敗 | `agent doctor` 先檢查;失敗機台不登錄,不影響平台 |
 | 模型下載量大 | 首次 `prepare` 需數 GB 流量 | 提前於各機台完成,展示當天不需連外 |
 | 設備數量不足 | 借不到三台 GPU | 以團隊筆電加一台 GPU 機台驗證流程,報告註明台數 |
@@ -1797,7 +1974,7 @@ try {
 | 管理邀請碼外流 | 取得邀請碼即可註冊為管理員 | 使用長隨機字串、私下傳遞,團隊註冊完成後清空該設定(§4.11) |
 | Migration 衝突 | 多人同時改模型 | 僅後端負責人產生 migration(§0 規範 6) |
 | 證據被誤用 | 模擬測試被當成實機成果 | 驗收表與 §0 規範 8 |
-| 租借容器濫用 | 容器內可自行操作,可能被用於非授權用途 | 限時、機主自行選擇是否開放、保留操作紀錄;隔離參數未定前不對外開放(§5) |
+| 租借容器濫用 | 容器內可自行操作,可能被用於非授權用途 | 限時、管理單位決定是否開放、保留操作紀錄;隔離參數未定前不對外開放(§5) |
 | 租借通道未定 | 機台位於 NAT 後方,連線方式尚未確認 | 先完成平台端流程,通道方案確定前申請停留在排隊中(§4.10) |
 | 任務目錄過度承諾 | 目錄列出的規劃中任務被誤認為可用 | 目錄以 `status` 標示,送出時由後端擋下,前端一律標註「準備中」 |
 | 用量資料膨脹 | 取樣筆數隨設備與時間成長 | 每台每分鐘最多一筆,逾期自動清除,長期只保留每日彙整(§4.9) |
@@ -1808,9 +1985,9 @@ try {
 
 * **互動式租借的完整化** — 機台端容器與對外通道、資料保存策略、時段預約(平台端流程見 §4.10)
 * **更多任務類型** — 完成目錄中規劃中的任務,並依課程需求持續擴充(例如影像去背、模型推論)
-* **用量分析** — 由每日彙整推估尖峰時段與可節省的等待時間,供設備提供單位參考
-* **校外開放與收費** — 校外身分審核、額度與計費
-* **斷點續跑與跨機合併** — 長工作分段處理
+* **用量分析** — 由每日彙整推估尖峰時段與可節省的等待時間,供管理單位調整開放時段
+* **收費與線上繳費** — 依使用分鐘扣點、成本回收(費率與繳費方式待校方確認);校外開放與身分審核
+* **斷點續跑與跨機合併** — 訓練存檔定時回傳平台,接手設備從最近的存檔續跑;長工作分段處理
 * **閒置時間預測** — 以 `NodeDailyUsage` 的歷史紀錄推薦送件時段
 * **碳足跡統計** — 以可查證的電力碳排係數估算
 * **帳號系統整合** — 串接學校既有帳號(取代目前自行申報的學號註冊,見 §4.11)

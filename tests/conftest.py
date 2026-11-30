@@ -55,7 +55,9 @@ def node(make_node):
 @pytest.fixture
 def make_job(db):
     def factory(owner, kind="asr", filename="sample.wav", **fields):
-        batch = Batch.objects.create(user=owner, name="批次", kind=kind)
+        # 預設為已核准、已在佇列中的工作;測試核准流程時傳入 status="review"
+        approved = None if fields.get("status") == Job.Status.REVIEW else timezone.now()
+        batch = Batch.objects.create(user=owner, name="批次", kind=kind, approved_at=approved)
         return Job.objects.create(
             batch=batch, user=owner, kind=kind, profile=PROFILES[kind], filename=filename,
             input_file=SimpleUploadedFile(filename, b"input-bytes"), input_bytes=11, **fields,

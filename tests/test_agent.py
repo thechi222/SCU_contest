@@ -28,9 +28,15 @@ def bearer(token):
 
 
 @pytest.fixture
-def paired(client, user):
-    """走完一次配對:取得配對碼並登錄節點。"""
-    client.force_login(user)
+def admin(make_user):
+    """設備由校方管理,配對碼限管理員產生。"""
+    return make_user(student_id="ADMIN001", role="staff", is_staff=True)
+
+
+@pytest.fixture
+def paired(client, admin):
+    """走完一次配對:管理員取得配對碼,機台以配對碼登錄節點。"""
+    client.force_login(admin)
     code = client.post("/api/pairing-codes").json()["code"]
     client.logout()
 
@@ -41,15 +47,21 @@ def paired(client, user):
     return response.json()["token"]
 
 
-def test_pairing_code_registers_node(paired, user):
+def test_pairing_code_registers_node(paired, admin):
     node = Node.objects.get(gpu_uuid="GPU-test-0001")
-    assert node.owner == user
+    assert node.owner == admin
     assert node.capabilities == CAPABILITIES
-    assert node.sharing is False   # 配對後仍須由機主開啟分享
+    assert node.sharing is False   # 配對後仍須由管理單位開啟分享
 
 
-def test_pairing_code_is_single_use(client, user):
+def test_only_admins_can_create_pairing_codes(client, user):
     client.force_login(user)
+    response = client.post("/api/pairing-codes")
+    assert response.status_code == 403 and response.json()["code"] == "PERMISSION_DENIED"
+
+
+def test_pairing_code_is_single_use(client, admin):
+    client.force_login(admin)
     code = client.post("/api/pairing-codes").json()["code"]
     client.logout()
 
@@ -63,8 +75,8 @@ def test_pairing_code_is_single_use(client, user):
     assert second.status_code == 403 and second.json()["code"] == "PAIRING_CODE_INVALID"
 
 
-def test_pairing_rejects_untested_gpu(client, user):
-    client.force_login(user)
+def test_pairing_rejects_untested_gpu(client, admin):
+    client.force_login(admin)
     code = client.post("/api/pairing-codes").json()["code"]
     client.logout()
     payload = pair_payload(code=code, capabilities={"asr": {"profile": PROFILES["asr"], "cuda_verified": False, "peak_vram_mb": 2048}})
@@ -135,6 +147,24 @@ def test_agent_runs_job_end_to_end(client, paired, user, make_job):
     job.refresh_from_db()
     assert job.status == Job.Status.COMPLETED
     assert sorted(Artifact.objects.values_list("name", flat=True)) == ["subtitles.srt", "transcript.txt"]
+
+
+def test_heartbeat_keeps_running_job_after_local_stop_and_platform_off(client, paired, user, make_job):
+    """機台 stop 與網站關閉分享都不中斷進行中的工作,只是不再領取新工作。"""
+    make_job(user)
+    Node.objects.update(sharing=True, local_enabled=True)
+    assignment = client.post("/api/agent/claim", headers=bearer(paired)).json()["assignment"]
+    Node.objects.update(sharing=False)
+
+    response = client.post(
+        "/api/agent/heartbeat",
+        {"attempt_id": assignment["attempt_id"], "local_enabled": False, "stage": "GPU 運算中"},
+        content_type="application/json", headers=bearer(paired),
+    )
+
+    body = response.json()
+    assert body["stop"] is False and body["sharing"] is False
+    assert Job.objects.get().status == Job.Status.RUNNING
 
 
 def test_complete_rejects_unexpected_artifacts(client, paired, user, make_job):

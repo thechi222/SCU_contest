@@ -38,6 +38,8 @@ CONTRACT_ROUTES = [
     ("POST", f"/api/rentals/{SAMPLE_UUID}/cancel"),
     ("GET", "/api/admin/overview"),
     ("PATCH", "/api/admin/users/1"),
+    ("POST", f"/api/admin/batches/{SAMPLE_UUID}/approve"),
+    ("POST", f"/api/admin/batches/{SAMPLE_UUID}/reject"),
     ("POST", "/api/agent/pair"),
     ("POST", "/api/agent/heartbeat"),
     ("POST", "/api/agent/claim"),

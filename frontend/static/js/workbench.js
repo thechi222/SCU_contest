@@ -13,15 +13,18 @@ const minutesInput = document.getElementById("session-minutes");
 
 const form = document.getElementById("submit-form");
 const kindSelect = document.getElementById("kind-select");
+const nodeSelect = document.getElementById("node-select");
 const kindNote = document.getElementById("kind-note");
 const limits = document.getElementById("submit-limits");
 const error = document.getElementById("submit-error");
 const list = document.getElementById("job-list");
 
 const STATUS_TEXT = {
-  queued: "排隊中", loading: "準備中", running: "執行中", retrying: "重新排隊",
-  completed: "已完成", failed: "失敗", cancelled: "已取消",
+  review: "待核准", queued: "排隊中", loading: "準備中", running: "執行中", retrying: "重新排隊",
+  completed: "已完成", failed: "失敗", cancelled: "已取消", rejected: "未核准",
 };
+const FINISHED = ["completed", "failed", "cancelled", "rejected"];
+const RETRYABLE = ["failed", "cancelled"];
 const SESSION_STATUS = {
   queued: "等待設備", starting: "準備環境", active: "可以使用", ending: "結束中",
   ended: "已結束", expired: "已到期", failed: "建置失敗", cancelled: "已取消",
@@ -31,6 +34,7 @@ const ENTRY_TEXT = { jupyter: "JupyterLab", shell: "終端機" };
 
 let tasks = [];
 let environments = [];
+let nodes = [];
 
 /* ---------- 任務環境(主要流程) ---------- */
 
@@ -209,12 +213,39 @@ function describeKind() {
     `輸入:${task.inputs};成果:${task.artifacts.join("、")}。${task.note}${status}`;
 }
 
-kindSelect.addEventListener("change", describeKind);
+function nodeStatus(node) {
+  const online = node.last_seen && Date.now() - new Date(node.last_seen).getTime() < 30000;
+  if (node.quarantined) return "已隔離";
+  if (!online) return "離線";
+  return node.sharing && node.local_enabled ? "開放中" : "暫停開放";
+}
+
+function fillNodes() {
+  // 只列出已通過所選任務自我測試的設備;「不指定」由平台依公平順序分配
+  const kind = kindSelect.value;
+  const usable = nodes.filter((node) => node.kinds.includes(kind));
+  const options = [element("option", null, "不指定(由平台分配)")];
+  options[0].value = "";
+  for (const node of usable) {
+    const option = element("option", null, `${node.name}(${node.gpu_name},${nodeStatus(node)})`);
+    option.value = node.id;
+    options.push(option);
+  }
+  const previous = nodeSelect.value;
+  nodeSelect.replaceChildren(...options);
+  nodeSelect.value = usable.some((node) => node.id === previous) ? previous : "";
+}
+
+kindSelect.addEventListener("change", () => {
+  describeKind();
+  fillNodes();
+});
 
 form.addEventListener("submit", async (event) => {
   event.preventDefault();
   error.textContent = "";
   const data = new FormData(form);
+  if (!data.get("node")) data.delete("node");
   try {
     await api("/api/batches", { method: "POST", body: data });
     form.reset();
@@ -241,8 +272,8 @@ function jobRow(job) {
     row.append(element("span", "job-error", job.error));
   }
 
-  const action = ["completed", "failed", "cancelled"].includes(job.status) ? "retry" : "cancel";
-  if (!(action === "retry" && job.status === "completed")) {
+  const action = FINISHED.includes(job.status) ? "retry" : "cancel";
+  if (action === "cancel" || RETRYABLE.includes(job.status)) {
     const button = element("button", "link-button", action === "retry" ? "重送" : "取消");
     button.addEventListener("click", async () => {
       try {
@@ -258,6 +289,9 @@ function jobRow(job) {
 
 function renderState(state) {
   fillKinds(state.tasks);
+  nodes = state.nodes;
+  // 使用者正在選設備時不重繪,避免選單在輪詢時被關閉
+  if (document.activeElement !== nodeSelect) fillNodes();
   const megabytes = Math.round(state.limits.max_file_bytes / 1024 / 1024);
   limits.textContent =
     `每批最多 ${state.limits.max_batch_files} 個檔案,單檔 ${megabytes} MB;` +
@@ -268,6 +302,9 @@ function renderState(state) {
     const section = element("article", "batch");
     const heading = element("h3", null, `${batch.name}(${batch.kind})`);
     section.append(heading);
+    if (batch.node_name) {
+      section.append(element("p", "note", `指定設備:${batch.node_name}`));
+    }
 
     const download = element("a", "link-button", "下載整批成果");
     download.href = `/api/batches/${batch.id}/download`;

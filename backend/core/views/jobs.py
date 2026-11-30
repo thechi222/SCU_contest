@@ -22,12 +22,17 @@ class JobCancelView(APIView):
 
 class JobRetryView(APIView):
     def post(self, request, job_id):
+        job = own_job_or_404(request.user, job_id)
+        if not job.input_file:
+            raise ApiError("原始檔案已超過保存期限並清除,請重新上傳", code="JOB_NOT_RETRYABLE", status_code=409)
         return Response(JobSerializer(services.retry_job(request.user, job_id)).data)
 
 
 class JobInputView(APIView):
     def get(self, request, job_id):
         job = own_job_or_404(request.user, job_id)
+        if not job.input_file:
+            raise ApiError("檔案已超過保存期限,已自動清除", code="NOT_FOUND", status_code=404)
         return FileResponse(job.input_file.open("rb"), as_attachment=True, filename=job.filename)
 
 

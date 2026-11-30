@@ -7,7 +7,7 @@
 {% block content %}
 <h1>管理台</h1>
 <p class="note">
-  僅限管理員使用。可查看所有註冊帳號與使用情形,核可待審核的帳號,並調整配額。
+  僅限管理員使用。可核可帳號、核准工作、調整配額,管理校內設備的分享、開放時段與隔離,並查看工作與事件紀錄。
   設備與用量的詳細數據見 <a href="{% url 'dashboard' %}">閒置算力儀表板</a>。
 </p>
 <p id="manage-error" class="error" role="alert"></p>
@@ -19,8 +19,17 @@
 
 <section>
   <h2>待審核帳號</h2>
-  <p class="note">只有在 <code>REGISTRATION_REQUIRE_APPROVAL=1</code> 時才會有待審核的帳號。</p>
+  <p class="note">預設註冊後須經核可才能登入;若設定 <code>REGISTRATION_REQUIRE_APPROVAL=0</code> 則註冊後即可使用。</p>
   <div id="pending-users"></div>
+</section>
+
+<section>
+  <h2>待核准的工作</h2>
+  <p class="note">
+    使用者送出的批次須經核准才進入派工佇列,駁回時填寫的理由會顯示在使用者的工作台;管理員自己送出的工作免核准。
+    若設定 <code>JOB_REQUIRE_APPROVAL=0</code> 則送出後直接排隊。
+  </p>
+  <div id="pending-batches"></div>
 </section>
 
 <section>
@@ -42,6 +51,31 @@
         </tr>
       </thead>
       <tbody id="manage-users"></tbody>
+    </table>
+  </div>
+</section>
+
+<section id="manage-nodes">
+  <h2>設備管理</h2>
+  <p class="note">
+    校內設備由管理單位統一管理。開放時段外不接單;留空代表全天開放,結束時間早於開始時間代表跨午夜。
+    關閉分享或離開開放時段時不再派新工作,進行中的工作完成後才釋放設備。
+    設備在執行中失去聯繫時,平台無法確認容器是否已清除,會將設備隔離;請確認機台上的工作容器已停止並移除後再解除隔離。
+    接入新設備請至 <a href="{% url 'nodes' %}">校內設備</a> 取得配對碼。
+  </p>
+  <div class="table-scroll">
+    <table class="usage-table">
+      <caption>已接入的校內設備</caption>
+      <thead>
+        <tr>
+          <th scope="col">設備</th>
+          <th scope="col">GPU</th>
+          <th scope="col">狀態</th>
+          <th scope="col">開放時段</th>
+          <th scope="col">操作</th>
+        </tr>
+      </thead>
+      <tbody id="manage-node-list"></tbody>
     </table>
   </div>
 </section>

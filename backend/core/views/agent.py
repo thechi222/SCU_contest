@@ -60,6 +60,9 @@ class PairView(APIView):
 class HeartbeatView(AgentAPIView):
     """每 5 秒一次:更新節點狀態並續約。stop 為 true 時 Agent 立即停止容器。
 
+    設備收回時進行中的工作照常續約(stop 為 false),`sharing` 或 `within_schedule` 為 false
+    代表不再領取新工作。`sharing` 在設備隔離期間也回 false。
+
     Agent 帶 `attempt_id` 代表正在執行工作,帶 `rental_id` 代表正在提供互動式租借;
     `stop` 針對本次回報的那一項。同時也依取樣間隔留存一筆用量紀錄(§4.9)。
     """
@@ -97,7 +100,7 @@ class HeartbeatView(AgentAPIView):
         body = {
             "stop": stop,
             "lease_seconds": settings.LEASE_SECONDS,
-            "sharing": node.sharing and not node.revoked,
+            "sharing": node.sharing and not node.revoked and not node.quarantined,
             "within_schedule": services.within_schedule(node),
         }
         return Response(HeartbeatResponseSerializer(body).data)

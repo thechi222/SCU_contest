@@ -95,10 +95,13 @@ class Node(models.Model):
     capabilities = models.JSONField(default=dict)   # {kind: {profile, cuda_verified, peak_vram_mb}}
     environment = models.JSONField(default=dict)    # 驅動、作業系統、容器 image ID 等佐證
     telemetry = models.JSONField(default=dict)      # 最近一次心跳的 GPU 監控數值
-    sharing = models.BooleanField(default=False)        # 平台端開關,由機主於網站切換
+    sharing = models.BooleanField(default=False)        # 平台端開關,由管理單位於網站切換
     local_enabled = models.BooleanField(default=False)  # 機台端開關,由 Agent 的 ENABLED 檔回報
-    allow_rental = models.BooleanField(default=False)   # 機主另行同意才接受互動式租借
+    allow_rental = models.BooleanField(default=False)   # 管理單位另行開啟才接受互動式租借
     revoked = models.BooleanField(default=False)        # 撤銷後 token 失效
+    # 執行中失聯時無法確認容器是否已停止與清除,設備先隔離,由管理者核對後解除(§4.5)
+    quarantined = models.BooleanField(default=False)
+    quarantine_reason = models.CharField(max_length=200, blank=True)
     schedule_start = models.CharField(max_length=5, null=True, blank=True)   # "HH:MM",空值代表不限時段
     schedule_end = models.CharField(max_length=5, null=True, blank=True)
     utc_offset_minutes = models.SmallIntegerField(default=480)
@@ -121,11 +124,16 @@ class Batch(models.Model):
     name = models.CharField(max_length=100)
     kind = models.CharField(max_length=10, choices=[(k, k) for k in PROFILES])
     archived = models.BooleanField(default=False)
+    # 使用者指定的設備;空值代表由平台分配。指定的設備撤銷後,改由其他設備接手
+    node = models.ForeignKey(Node, on_delete=models.SET_NULL, null=True, blank=True, related_name="targeted_batches")
+    approved_at = models.DateTimeField(null=True, blank=True)    # 管理者核准時間;免核准時於送出時填入
+    review_note = models.CharField(max_length=200, blank=True)   # 管理者核准或駁回時的說明
     created_at = models.DateTimeField(auto_now_add=True)
 
 
 class Job(models.Model):
     class Status(models.TextChoices):
+        REVIEW = "review", "待核准"
         QUEUED = "queued", "排隊中"
         LOADING = "loading", "準備中"
         RUNNING = "running", "執行中"
@@ -133,9 +141,11 @@ class Job(models.Model):
         COMPLETED = "completed", "已完成"
         FAILED = "failed", "失敗"
         CANCELLED = "cancelled", "已取消"
+        REJECTED = "rejected", "未核准"
 
     ACTIVE = ("loading", "running")
     PENDING = ("queued", "retrying")
+    FINISHED = ("completed", "failed", "cancelled", "rejected")
 
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     batch = models.ForeignKey(Batch, on_delete=models.CASCADE, related_name="jobs")
@@ -161,7 +171,7 @@ class Job(models.Model):
 
 
 class Attempt(models.Model):
-    """一次派工。租約到期或節點停止後結束,工作重新排隊。"""
+    """一次派工。完成、執行失敗、使用者取消或租約逾時後結束。"""
 
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     job = models.ForeignKey(Job, on_delete=models.CASCADE, related_name="attempts")

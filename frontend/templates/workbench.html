@@ -7,12 +7,43 @@
 {% block content %}
 <h1>工作台</h1>
 <p class="lead-text">
-  選一個任務環境,平台會在閒置設備上把映像、模型與 GPU 自我測試都準備好,
-  接著給你連線資訊,由你自己進容器執行。不需要在自己的電腦安裝任何環境。
+  兩種使用方式:上傳檔案交給平台代跑,或在閒置設備上建立 GPU 環境自行操作。
+  兩者都由平台在校內設備備妥映像、模型與 GPU 自我測試,不需要在自己的電腦安裝任何環境。
 </p>
 
 <section class="card">
-  <h2>建立工作環境</h2>
+  <h2>功能一|交給平台代跑</h2>
+  <p>
+    上傳檔案後由平台用固定流程跑完,再把成果交給你,過程中不必連線,適合一次處理多組資料。
+    送出後須經管理者核准才開始排隊。
+  </p>
+  <form id="submit-form" class="form-grid">
+    <label>任務類型
+      <select name="kind" id="kind-select" required></select>
+    </label>
+    <label>指定設備
+      <select name="node" id="node-select"></select>
+    </label>
+    <label>批次名稱 <input type="text" name="name" placeholder="例如:影像分類模型訓練" required></label>
+    <label>檔案 <input type="file" name="files" multiple required></label>
+    <button type="submit">送出</button>
+  </form>
+  <p id="kind-note" class="note"></p>
+  <p id="submit-limits" class="note"></p>
+  <p id="submit-error" class="error" role="alert"></p>
+</section>
+
+<section>
+  <h2>我的工作</h2>
+  <div id="job-list"></div>
+  <p class="note">上傳檔與成果於工作結束後保存一個月,到期自動清除,請自行下載需要保留的檔案。</p>
+</section>
+
+<section class="card">
+  <h2>功能二|自行操作 GPU 環境</h2>
+  <p>
+    選擇環境與使用時數,設備備妥後取得連線資訊,以 JupyterLab 或終端機自行撰寫與執行程式。
+  </p>
   <form id="session-form" class="form-grid">
     <label>任務環境
       <select name="workspace" id="session-workspace" required></select>
@@ -21,7 +52,7 @@
       <input type="number" name="minutes" id="session-minutes" min="10" step="10" value="60" required>
     </label>
     <label>用途(選填)
-      <input type="text" name="purpose" maxlength="200" placeholder="例如:課堂錄音轉逐字稿">
+      <input type="text" name="purpose" maxlength="200" placeholder="例如:專題模型微調">
     </label>
     <button type="submit">建立環境</button>
   </form>
@@ -37,30 +68,6 @@
     環境會在時數到期或你按下結束後回收,容器內的資料一併清除,請自行下載需要保留的檔案。
     通用開發環境與完整紀錄見 <a href="{% url 'rentals' %}">自由租借</a>。
   </p>
-</section>
-
-<section class="card card-muted">
-  <h2>另一種方式:交給平台代跑</h2>
-  <p>
-    不想自己操作時,可以直接上傳檔案,由平台用固定流程跑完後把成果給你,過程中不必連線,
-    適合一次處理大量檔案。
-  </p>
-  <form id="submit-form" class="form-grid">
-    <label>任務類型
-      <select name="kind" id="kind-select" required></select>
-    </label>
-    <label>批次名稱 <input type="text" name="name" placeholder="例如:資料庫課堂錄音" required></label>
-    <label>檔案 <input type="file" name="files" multiple required></label>
-    <button type="submit">送出</button>
-  </form>
-  <p id="kind-note" class="note"></p>
-  <p id="submit-limits" class="note"></p>
-  <p id="submit-error" class="error" role="alert"></p>
-</section>
-
-<section>
-  <h2>我的工作</h2>
-  <div id="job-list"></div>
 </section>
 {% endblock %}
 

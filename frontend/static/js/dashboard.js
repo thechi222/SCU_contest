@@ -67,7 +67,6 @@ function nodeRow(node) {
   const row = element("tr");
   const name = element("th", null, node.name);
   name.setAttribute("scope", "row");
-  if (node.is_mine) name.append(element("span", "tag", "我的設備"));
 
   const memory = node.memory_used_mb === null
     ? "—"

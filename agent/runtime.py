@@ -4,17 +4,28 @@ import os
 import re
 import threading
 import time
+import uuid
 from pathlib import Path
 from .hardware import docker
 
 class Cancelled(Exception):
     pass
 
+def hex_id(value,message):
+    """平台以 UUID 字串（含連字號）傳遞識別碼；容器名稱與標籤統一用 32 碼小寫十六進位。"""
+    try:return uuid.UUID(str(value)).hex
+    except ValueError:raise ValueError(message) from None
+
+def container_name(attempt_id):
+    return 'relay-'+hex_id(attempt_id,'工作識別不正確')
+
+def owned_containers(owner_id):
+    """本設備建立的工作容器名稱（含已停止者）。"""
+    owner=hex_id(owner_id,'設備識別不正確')
+    return docker(['ps','-a','--filter','label=relay-owner='+owner,'--format','{{.Names}}']).stdout.splitlines()
+
 def cleanup_owned(owner_id):
-    if not re.fullmatch(r'[a-f0-9]{32}',owner_id):
-        raise ValueError('設備識別不正確')
-    names=docker(['ps','-a','--filter','label=relay-owner='+owner_id,'--format','{{.Names}}']).stdout.splitlines()
-    for name in names:
+    for name in owned_containers(owner_id):
         if not re.fullmatch(r'relay-[a-f0-9]{32}',name):
             raise RuntimeError('發現不符合格式的設備容器，請檢查本機環境')
         docker(['rm','-f',name],timeout=5)
@@ -22,7 +33,7 @@ def cleanup_owned(owner_id):
 class Runner:
     def __init__(self, gpu_uuid, profiles, owner_id=None):
         self.gpu_uuid, self.profiles = gpu_uuid, profiles
-        self.owner_id=owner_id
+        self.owner_id=hex_id(owner_id,'設備識別不正確') if owner_id else None
         self.lock = threading.Lock()
         self.name = None
 
@@ -41,11 +52,12 @@ class Runner:
         root=Path(job_dir).resolve(); output=root/'output'; output.mkdir(exist_ok=True)
         if os.name != 'nt': output.chmod(0o777)
         models=Path(profile['models']).resolve()
-        name='relay-'+root.name
-        if not re.fullmatch(r'relay-[a-f0-9]{32}',name):
-            raise ValueError('工作識別不正確')
+        name=container_name(root.name)
+        # CPU 任務（profile 的 device 為 cpu）不掛載 GPU；其餘參數與 GPU 任務相同
+        on_cpu=profile.get('device')=='cpu'
         user_args=[] if os.name=='nt' else ['--user',f'{os.getuid()}:{os.getgid()}']
-        args=['create','--name',name,'--label','campus-relay=worker','--gpus','device='+self.gpu_uuid,
+        gpu_args=[] if on_cpu else ['--gpus','device='+self.gpu_uuid]
+        args=['create','--name',name,'--label','campus-relay=worker',*gpu_args,
               '--network','none','--read-only','--cap-drop','ALL','--security-opt','no-new-privileges',
               '--pids-limit','256','--cpus','4','--memory','6g','--shm-size','256m',
               '--tmpfs','/tmp:rw,nosuid,size=256m','--env','HOME=/tmp',*user_args,
@@ -73,11 +85,14 @@ class Runner:
                     if status['ExitCode']:
                         log=docker(['logs','--tail','20',name],check=False).stderr
                         (root/'error.log').write_text(log,encoding='utf-8')
-                        raise RuntimeError('GPU 工作失敗：'+('顯示或系統記憶體不足' if status.get('OOMKilled') or 'out of memory' in log.lower() else log.strip().splitlines()[-1][:200] if log.strip() else '請查看本機 error.log'))
+                        raise RuntimeError(('CPU' if on_cpu else 'GPU')+' 工作失敗：'+('顯示或系統記憶體不足' if status.get('OOMKilled') or 'out of memory' in log.lower() else log.strip().splitlines()[-1][:200] if log.strip() else '請查看本機 error.log'))
                     break
             if cancelled.is_set(): raise Cancelled()
             metrics=json.loads((output/'metrics.json').read_text('utf-8'))
-            if metrics.get('cuda_verified') is not True or metrics.get('profile')!=profile['profile']:
+            if on_cpu:
+                if metrics.get('cpu_verified') is not True or metrics.get('profile')!=profile['profile']:
+                    raise RuntimeError('缺少 CPU 執行證據')
+            elif metrics.get('cuda_verified') is not True or metrics.get('profile')!=profile['profile']:
                 raise RuntimeError('缺少真實 CUDA 執行證據')
             metrics.update(image_id=image_id,gpu_uuid=self.gpu_uuid,model_manifest=profile['manifest_sha256'])
             return metrics

@@ -9,9 +9,12 @@ import wave
 from pathlib import Path
 import httpx
 from PIL import Image, ImageDraw
-from .profiles import AVAILABLE_KINDS, PROFILES
-from .hardware import gpu, telemetry, docker
+from .profiles import AVAILABLE_KINDS, CPU_KINDS, PROFILES
+from .hardware import cpu, gpu, telemetry, docker
 from .runtime import Runner
+
+# CPU 自我測試:加總 0 至 1023,結果必須是 523776
+CPU_SELF_TEST = (list(range(1024)), 523776)
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -43,9 +46,32 @@ def verify_profiles(profiles,hardware):
         if docker(['image','inspect','--format','{{.Id}}',profile['image_id']]).stdout.strip()!=profile['image_id']:
             raise RuntimeError('已測試的容器映像不存在')
 
-def prepare(directory,index,kinds,build=True):
+def prepare_cpu(directory,kind,hardware,build):
+    """CPU 任務:建置映像、以固定資料實跑一次並核對結果。不使用 GPU,也沒有模型權重。"""
+    tag='campus-relay/'+kind+':v1'
+    if build:
+        docker(['build','-f',str(ROOT/'workers'/f'{kind}.Dockerfile'),'-t',tag,str(ROOT)],timeout=3600)
+    image_id=docker(['image','inspect','--format','{{.Id}}',tag]).stdout.strip()
+    # 沒有模型,仍建立空的模型紀錄,讓 verify_profiles 與容器掛載的流程和 GPU 任務一致
+    model_dir=directory/'models'/kind; model_dir.mkdir(parents=True,exist_ok=True)
+    manifest_path=model_dir/'manifest.json'
+    manifest_path.write_text(json.dumps({'source':'none','files':{}},indent=2),encoding='utf-8')
+    profile={'profile':PROFILES[kind],'device':'cpu','image_id':image_id,'models':str(model_dir),
+             'gpu_uuid':hardware['gpu_uuid'],'driver':hardware['driver'],'manifest_sha256':checksum(manifest_path)}
+    folder=directory/'checks'/uuid.uuid4().hex; folder.mkdir(parents=True)
+    numbers,expected=CPU_SELF_TEST
+    (folder/'source').write_text('\n'.join(map(str,numbers)),encoding='utf-8')
+    metrics=Runner(hardware['gpu_uuid'],{kind:profile}).execute(kind,folder,threading.Event())
+    result=json.loads((folder/'output'/'result.json').read_text('utf-8'))
+    if result.get('sum')!=expected or result.get('count')!=len(numbers):
+        raise RuntimeError('CPU 自我測試結果不正確，尚不登錄此服務')
+    profile.update(cpu_verified=True,tested_at=time.time(),self_test=metrics)
+    print(kind+' CPU test passed: sum of 0..1023 = '+str(result['sum']),flush=True)
+    return profile
+
+def prepare(directory,index,kinds,build=True,device='gpu'):
     directory=Path(directory).resolve(); directory.mkdir(parents=True,exist_ok=True)
-    hardware=gpu(index)
+    hardware=cpu(directory) if device=='cpu' else gpu(index)
     docker(['info','--format','{{.ServerVersion}}'],timeout=20)
     target=directory/'profiles.json'
     profiles=json.loads(target.read_text('utf-8')) if target.exists() else {}
@@ -54,6 +80,12 @@ def prepare(directory,index,kinds,build=True):
             # 目錄中標為 planned 的任務尚無容器與權重來源(README §1.2)
             raise RuntimeError(kind+' 的容器與模型尚未建置，無法準備')
         print('Preparing '+kind,flush=True)
+        if kind in CPU_KINDS:
+            profiles[kind]=prepare_cpu(directory,kind,hardware,build)
+            target.write_text(json.dumps(profiles,ensure_ascii=False,indent=2),encoding='utf-8')
+            continue
+        if device=='cpu':
+            raise RuntimeError(kind+' 需要 GPU，--cpu 模式只能準備 '+'、'.join(CPU_KINDS))
         tag='campus-relay/'+kind+':v1'
         if build:
             docker(['build','-f',str(ROOT/'workers'/f'{kind}.Dockerfile'),'-t',tag,str(ROOT)],timeout=3600)

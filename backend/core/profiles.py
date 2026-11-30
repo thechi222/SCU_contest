@@ -6,6 +6,9 @@
 
 新增任務類型的步驟見 README §6.2:先在此登記,再補上 `workers/` 的容器與模型版本,
 最後把 `status` 改為 `available`。任務鍵長度不得超過 10 個字元(見 §4.1 `Job.kind`)。
+
+`device` 欄位標示執行裝置,省略時為 `gpu`。`cpu` 任務不使用 GPU,機台以 CPU 自我測試
+(`cpu_verified`)取代 CUDA 自我測試,用於在沒有獨立顯卡的設備上驗證派工流程。
 """
 
 TASKS = {
@@ -26,6 +29,16 @@ TASKS = {
         "artifacts": ["upscaled.png"],
         "min_vram_mb": 4096,
         "note": "固定 2 倍放大,不提供其他倍率或臉部修復參數。",
+    },
+    "sum": {
+        "label": "整數加總(CPU 流程驗證)",
+        "profile": "cpu-sum-v1",
+        "status": "available",
+        "device": "cpu",
+        "inputs": "文字檔,內容為整數,以換行、空白或逗號分隔(例如 0 至 1023)",
+        "artifacts": ["result.json", "execution-summary.txt", "metadata.json"],
+        "min_vram_mb": 0,
+        "note": "以 CPU 執行,不使用 GPU;計算上傳整數的總和,用於驗證派工、執行、回報與容器清理。",
     },
     "render": {
         "label": "3D 靜態算圖",
@@ -55,12 +68,12 @@ TASKS = {
         "note": "以固定的清理、特徵與統計流程處理,不接受自訂程式碼。",
     },
     "train": {
-        "label": "機器學習訓練",
-        "profile": "pytorch-2.4-train-v1",
+        "label": "模型訓練",
+        "profile": "pytorch-2.7-train-v1",
         "status": "planned",
         "inputs": "資料集與固定格式的設定檔(train.yaml)",
         "artifacts": ["model.safetensors", "metrics.json", "train-log.txt"],
-        "min_vram_mb": 12288,
+        "min_vram_mb": 10240,
         "note": "僅提供平台預先定義的模型骨架與可填寫的超參數欄位。",
     },
 }
@@ -68,6 +81,13 @@ TASKS = {
 PROFILES = {kind: task["profile"] for kind, task in TASKS.items()}
 ARTIFACT_NAMES = {kind: task["artifacts"] for kind, task in TASKS.items()}
 AVAILABLE_KINDS = [kind for kind, task in TASKS.items() if task["status"] == "available"]
+CPU_KINDS = [kind for kind, task in TASKS.items() if task.get("device", "gpu") == "cpu"]
+
+
+def capability_verified(kind: str, capability: dict) -> bool:
+    """機台回報的能力是否已通過自我測試:GPU 任務看 cuda_verified,CPU 任務看 cpu_verified。"""
+    capability = capability or {}
+    return bool(capability.get("cpu_verified") if kind in CPU_KINDS else capability.get("cuda_verified"))
 
 
 WORKSPACES = {
@@ -124,25 +144,25 @@ WORKSPACES = {
         "note": "以 JupyterLab 進入,可自行撰寫清理與特徵流程。",
     },
     "train": {
-        "label": "機器學習訓練環境",
-        "image": "powershare/workspace-pytorch:2.4-cu124",
+        "label": "模型訓練環境",
+        "image": "powershare/workspace-pytorch:2.7-cu128",
         "status": "planned",
         "entry": "jupyter",
-        "min_vram_mb": 12288,
+        "min_vram_mb": 10240,
         "kind": "train",
-        "includes": ["PyTorch 2.4", "CUDA 12.4", "transformers", "datasets"],
+        "includes": ["PyTorch 2.7", "CUDA 12.8", "transformers", "datasets"],
         "note": "以 JupyterLab 進入,可自行撰寫訓練腳本與超參數。",
     },
     # 通用環境:不對應特定任務,適合自行開發
     "pytorch": {
         "label": "PyTorch 通用環境",
-        "image": "powershare/workspace-pytorch:2.4-cu124",
+        "image": "powershare/workspace-pytorch:2.7-cu128",
         "status": "planned",
         "entry": "jupyter",
         "min_vram_mb": 8192,
         "kind": None,
-        "includes": ["PyTorch 2.4", "CUDA 12.4"],
-        "note": "PyTorch 2.4、CUDA 12.4 與常用套件,以 JupyterLab 進入。",
+        "includes": ["PyTorch 2.7", "CUDA 12.8"],
+        "note": "PyTorch 2.7、CUDA 12.8 與常用套件,以 JupyterLab 進入。",
     },
     "datasci": {
         "label": "資料科學通用環境",

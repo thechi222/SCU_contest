@@ -46,6 +46,17 @@ def test_overview_lists_accounts_and_usage(client, admin, make_user, make_job):
     assert "nodes_online" in body["usage"]
 
 
+def test_overview_lists_campus_devices(client, admin, make_node):
+    make_node(token="labnodeA1", schedule_start="18:00", schedule_end="08:00")
+    make_node(token="labnodeB2", revoked=True)
+    client.force_login(admin)
+
+    nodes = client.get("/api/admin/overview").json()["nodes"]
+
+    assert [node["schedule_start"] for node in nodes] == ["18:00"]     # 已撤銷的設備不列出
+    assert {"sharing", "allow_rental", "local_enabled", "last_seen"} <= set(nodes[0])
+
+
 def test_admin_can_approve_a_pending_account(client, admin, make_user):
     pending = make_user(student_id="11172003", name="待審核", is_active=False)
     client.force_login(admin)

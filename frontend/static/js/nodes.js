@@ -14,7 +14,7 @@ async function patchNode(nodeId, body) {
   await api(`/api/nodes/${nodeId}`, { method: "PATCH", body });
 }
 
-function nodeRow(node) {
+function nodeRow(node, isAdmin) {
   const row = element("div", "node-row");
   const online = node.last_seen && Date.now() - new Date(node.last_seen).getTime() < 30000;
   row.append(
@@ -27,13 +27,19 @@ function nodeRow(node) {
   if (node.telemetry?.gpu_utilization !== undefined && node.telemetry.gpu_utilization !== null) {
     row.append(element("span", "node-usage", `GPU ${Math.round(node.telemetry.gpu_utilization)}%`));
   }
+  if (node.quarantined) {
+    const badge = element("span", "status status-quarantined", "已隔離");
+    badge.title = node.quarantine_reason || "待管理者核對後重新開放";
+    row.append(badge);
+  }
 
-  if (!node.is_mine) {
-    row.append(element("span", "node-owner", `提供者:${node.owner_name}`));
+  if (!isAdmin) {
+    row.append(element("span", "status", node.sharing ? "開放中" : "暫停開放"));
     return row;
   }
 
   const toggle = element("button", "link-button", node.sharing ? "關閉分享" : "開啟分享");
+  if (node.sharing) toggle.title = "不再派新工作;進行中的工作完成後才釋放設備";
   toggle.addEventListener("click", () => patchNode(node.id, { sharing: !node.sharing }));
 
   const rental = element("button", "link-button", node.allow_rental ? "停止接受租借" : "接受租借");
@@ -48,10 +54,10 @@ function nodeRow(node) {
 function render(state) {
   list.replaceChildren();
   for (const node of state.nodes) {
-    list.append(nodeRow(node));
+    list.append(nodeRow(node, state.user.is_admin));
   }
   if (!state.nodes.length) {
-    list.append(element("p", "empty", "尚未有任何設備完成配對。"));
+    list.append(element("p", "empty", "目前尚無已接入的校內設備。"));
   }
 }
 

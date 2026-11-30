@@ -42,7 +42,7 @@ python -m agent.main prepare --kind upscale
 ```
 
 `prepare` 會固定容器 image ID、模型 SHA-256、GPU UUID 與驅動版本,並實跑一次 CUDA 自我測試;
-只有通過的任務類型才會登錄。接著於網站「我的設備」取得一次性配對碼:
+只有通過的任務類型才會登錄。接著由管理員於網站「校內設備」取得一次性配對碼(配對碼限管理員產生):
 
 ```bash
 python -m agent.main pair --server https://<中央服務> --name '實驗室 RTX 3090'
@@ -50,11 +50,29 @@ python -m agent.main pair --server https://<中央服務> --name '實驗室 RTX 
 python -m agent.main run        # 常駐;另一個終端機執行 enable 才會開始接單
 python -m agent.main enable     # 本機允許接單
 python -m agent.main status
-python -m agent.main stop       # 中央服務失聯時仍可在本機停止
+python -m agent.main stop       # 停止接新工作,進行中的工作完成後才釋放
+python -m agent.main stop --now # 立即停止進行中的工作並移除容器;中央服務失聯時也可使用
 ```
 
-網站的分享開關 OFF 與本機 `stop` 都會停止目前的容器,未完成的檔案重新排隊。
+網站的分享開關 OFF 與本機 `stop` 都只停止派新工作,進行中的工作完成後才釋放設備;
+需要立即使用設備時執行 `stop --now`,未完成的檔案重新排隊。
+設備在執行中失去聯繫(斷網、關機)時,平台會隔離該設備。請在機台確認沒有殘留的工作容器
+(`docker ps -a --filter label=campus-relay=worker`)後,由管理者於管理台解除隔離。
 多 GPU 主機請為每張卡使用不同的 `--dir` 與 `--gpu`,例如 `--dir .agent/gpu1 prepare --gpu 1`。
+
+### 沒有獨立顯卡的設備(CPU 流程驗證)
+
+只接 CPU 任務 `sum`,用於驗證派工、執行、回報與容器清理,不能取代 GPU 實測。需要 Docker 與 Python 3.11–3.12,
+於 repo 根目錄執行:
+
+```bash
+pip install -r agent/requirements.txt
+python -m agent.main --dir .agent-cpu doctor --cpu
+python -m agent.main --dir .agent-cpu prepare --cpu      # 建置 sum 映像,以 0 至 1023 加總做自我測試
+python -m agent.main --dir .agent-cpu pair --cpu --server https://<中央服務> --name '團隊筆電'
+python -m agent.main --dir .agent-cpu run
+python -m agent.main --dir .agent-cpu enable
+```
 
 ## 4. 對外測試(HTTPS tunnel)
 

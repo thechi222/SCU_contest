@@ -8,7 +8,8 @@ from django.db.models import Count, Max, Q
 from django.utils import timezone
 
 from core.exceptions import ApiError
-from core.models import Attempt, Event, Job, Node, Rental
+from core.models import Attempt, Batch, Event, Job, Node, Rental
+from core.profiles import capability_verified
 
 
 def record(kind: str, message: str, *, user=None, node=None, job=None) -> None:
@@ -28,7 +29,22 @@ def within_schedule(node: Node, now=None) -> bool:
 
 
 def node_accepts_work(node: Node) -> bool:
-    return bool(node.sharing and node.local_enabled and not node.revoked and within_schedule(node))
+    """是否派「新」工作給這台節點。已在執行的工作不受影響,見 renew_lease。"""
+    return bool(
+        node.sharing and node.local_enabled and not node.revoked and not node.quarantined
+        and within_schedule(node)
+    )
+
+
+def needs_review(user) -> bool:
+    """送出的工作是否須先經管理者核准。管理員自己送出的工作免核准。"""
+    return bool(settings.JOB_REQUIRE_APPROVAL and not user.is_staff)
+
+
+def quarantine_node(node: Node, reason: str) -> None:
+    """隔離設備:不再派工或租借,直到管理者核對後於管理台解除。"""
+    Node.objects.filter(pk=node.pk).update(quarantined=True, quarantine_reason=reason[:200])
+    record("node", f"{node.name} 已隔離:{reason}", user=node.owner, node=node)
 
 
 def end_attempt(attempt: Attempt, outcome: str, error: str = "", *, now=None) -> None:
@@ -39,7 +55,7 @@ def end_attempt(attempt: Attempt, outcome: str, error: str = "", *, now=None) ->
 
 
 def requeue_or_fail(job: Job, reason: str) -> None:
-    """接力重試:未達上限則重新排隊,達上限標為失敗。"""
+    """Agent 回報失敗(容器已停止並移除)時使用:未達上限則重新排隊,達上限標為失敗。"""
     if job.attempt_count >= settings.MAX_JOB_ATTEMPTS:
         job.status = Job.Status.FAILED
         job.error = reason[:400]
@@ -65,7 +81,7 @@ def claim_job(node: Node) -> Attempt | None:
     if Rental.objects.filter(node=node, status__in=Rental.ON_NODE).exists():
         return None   # 互動式租借期間整台設備由租借者使用(§4.10)
 
-    kinds = [kind for kind in node.capabilities if node.capabilities[kind].get("cuda_verified")]
+    kinds = [kind for kind in node.capabilities if capability_verified(kind, node.capabilities[kind])]
     if not kinds:
         return None
 
@@ -77,9 +93,15 @@ def claim_job(node: Node) -> Attempt | None:
         if row["running"] >= row["user__max_running"]
     ]
 
+    # 指定設備的批次只派給該設備;指定的設備已撤銷時改由其他設備接手。
+    # 篩選會關聯到 Batch,以 of 限定只鎖工作與使用者,避免鎖住整批而讓其他設備無法同時領取同批工作
     job = (
-        Job.objects.select_for_update(skip_locked=True)
+        Job.objects.select_for_update(skip_locked=True, of=("self", "user"))
         .filter(status__in=Job.PENDING, kind__in=kinds)
+        .filter(
+            Q(batch__node_id__isnull=True) | Q(batch__node_id=node.pk)
+            | Q(batch__node_id__in=Node.objects.filter(revoked=True).values("pk"))
+        )
         .exclude(user_id__in=over_limit)
         .select_related("user")
         .order_by("user__last_dispatch", "created_at")
@@ -106,7 +128,10 @@ def claim_job(node: Node) -> Attempt | None:
 
 @transaction.atomic
 def renew_lease(node: Node, attempt_id, stage: str | None, progress: float | None) -> bool:
-    """續約成功回傳 True;attempt 已結束、節點已關閉分享或不在開放時段時回傳 False,Agent 應立即停止容器。"""
+    """續約成功回傳 True;attempt 已結束(例如使用者取消)時回傳 False,Agent 應立即停止容器。
+
+    設備收回(關閉分享、機台 stop、離開開放時段)只停止派新工作,進行中的工作照常續約,完成後才釋放設備。
+    """
     attempt = (
         Attempt.objects.select_for_update()
         .filter(pk=attempt_id, node=node, ended_at__isnull=True)
@@ -114,10 +139,6 @@ def renew_lease(node: Node, attempt_id, stage: str | None, progress: float | Non
         .first()
     )
     if attempt is None:
-        return False
-    if not node_accepts_work(node):
-        end_attempt(attempt, "cancelled", "機主已停止分享")
-        requeue_or_fail(attempt.job, "機主收回設備,工作重新排隊")
         return False
 
     attempt.lease_until = timezone.now() + timedelta(seconds=settings.LEASE_SECONDS)
@@ -128,7 +149,7 @@ def renew_lease(node: Node, attempt_id, stage: str | None, progress: float | Non
     if stage and job.stage != stage:
         job.stage = stage
         updates.append("stage")
-    if job.status != Job.Status.RUNNING and stage in ("GPU 運算中", "上傳結果"):
+    if job.status != Job.Status.RUNNING and stage in ("GPU 運算中", "CPU 運算中", "上傳結果"):
         job.status = Job.Status.RUNNING
         updates.append("status")
     if progress is not None:
@@ -184,10 +205,12 @@ def fail_attempt(node: Node, attempt_id, reason: str) -> None:
 
 
 def expire_leases() -> int:
-    """由排程器每秒呼叫。租約逾時代表節點失聯,工作重新排隊。"""
+    """由排程器每秒呼叫。租約逾時代表設備失聯,平台無法確認工作是否已停止、容器是否已清除:
+    工作標為失敗且不自動重跑,設備隔離至管理者核對後解除。使用者可在確認後自行重送。
+    """
     now = timezone.now()
     expired = list(
-        Attempt.objects.filter(ended_at__isnull=True, lease_until__lt=now).select_related("job", "node")
+        Attempt.objects.filter(ended_at__isnull=True, lease_until__lt=now).select_related("job", "node__owner")
     )
     for attempt in expired:
         with transaction.atomic():
@@ -195,7 +218,15 @@ def expire_leases() -> int:
             if fresh is None:
                 continue
             end_attempt(fresh, "expired", "租約逾時")
-            requeue_or_fail(attempt.job, "設備失去聯繫,工作重新排隊")
+            job = Job.objects.select_for_update().select_related("user").get(pk=attempt.job_id)
+            job.status = Job.Status.FAILED
+            job.error = "設備失去聯繫,無法確認執行狀態,平台未自動重跑;可確認後重新送出"
+            job.stage = "已結束"
+            job.progress = None
+            job.completed_at = now
+            job.save(update_fields=["status", "error", "stage", "progress", "completed_at"])
+            record("job", f"{job.filename}:設備失去聯繫,未自動重跑", user=job.user, node=attempt.node, job=job)
+            quarantine_node(attempt.node, f"執行 {job.filename} 時失去聯繫,待管理者核對容器已清除")
     return len(expired)
 
 
@@ -212,7 +243,7 @@ def cancel_job(user, job_id) -> Job:
     job = Job.objects.select_for_update().filter(pk=job_id, user=user).first()
     if job is None:
         raise ApiError("找不到這件工作", code="NOT_FOUND", status_code=404)
-    if job.status in (Job.Status.COMPLETED, Job.Status.FAILED, Job.Status.CANCELLED):
+    if job.status in Job.FINISHED:
         raise ApiError("這件工作已結束", code="JOB_NOT_ACTIVE", status_code=409)
 
     active = Attempt.objects.select_for_update().filter(job=job, ended_at__isnull=True).first()
@@ -228,21 +259,53 @@ def cancel_job(user, job_id) -> Job:
 
 @transaction.atomic
 def retry_job(user, job_id) -> Job:
-    job = Job.objects.select_for_update().filter(pk=job_id, user=user).first()
+    """重送失敗或已取消的工作。批次尚未經管理者核准時,重送後回到待核准。"""
+    job = Job.objects.select_for_update().filter(pk=job_id, user=user).select_related("batch").first()
     if job is None:
         raise ApiError("找不到這件工作", code="NOT_FOUND", status_code=404)
     if job.status not in (Job.Status.FAILED, Job.Status.CANCELLED):
         raise ApiError("只有失敗或已取消的工作可以重送", code="JOB_NOT_RETRYABLE", status_code=409)
 
-    job.status = Job.Status.QUEUED
+    review = job.batch.approved_at is None and needs_review(user)
+    job.status = Job.Status.REVIEW if review else Job.Status.QUEUED
     job.attempt_count = 0
     job.error = ""
-    job.stage = "等待可用設備"
+    job.stage = "等待管理者核准" if review else "等待可用設備"
     job.progress = None
     job.completed_at = None
     job.save(update_fields=["status", "attempt_count", "error", "stage", "progress", "completed_at"])
     record("job", f"{job.filename} 重新送出", user=user, job=job)
     return job
+
+
+@transaction.atomic
+def review_batch(admin, batch_id, approve: bool, note: str = "") -> Batch:
+    """管理者核准或駁回一個批次中所有待核准的工作。核准後進入派工佇列,駁回後不可重送。"""
+    batch = Batch.objects.select_for_update().filter(pk=batch_id).select_related("user").first()
+    if batch is None:
+        raise ApiError("找不到這個批次", code="NOT_FOUND", status_code=404)
+    jobs = Job.objects.select_for_update().filter(batch=batch, status=Job.Status.REVIEW)
+    count = len(jobs)
+    if not count:
+        raise ApiError("這個批次沒有待核准的工作", code="BATCH_NOT_PENDING", status_code=409)
+
+    now = timezone.now()
+    batch.review_note = note[:200]
+    if approve:
+        batch.approved_at = now
+        Job.objects.filter(pk__in=[job.pk for job in jobs]).update(
+            status=Job.Status.QUEUED, stage="等待可用設備",
+        )
+        message = f"{batch.name} 經管理者 {admin.student_id} 核准,{count} 件工作進入佇列"
+    else:
+        Job.objects.filter(pk__in=[job.pk for job in jobs]).update(
+            status=Job.Status.REJECTED, stage="已結束", completed_at=now,
+            error=f"管理者未核准:{note}"[:400] if note else "管理者未核准",
+        )
+        message = f"{batch.name} 未獲管理者 {admin.student_id} 核准" + (f":{note}" if note else "")
+    batch.save(update_fields=["approved_at", "review_note"])
+    record("review", message, user=batch.user)
+    return batch
 
 
 def check_daily_quota(user, file_count: int) -> None:

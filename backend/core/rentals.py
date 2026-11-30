@@ -150,7 +150,7 @@ def mark_ready(node: Node, rental_id, connect_url: str, connect_token: str, conn
 
 @transaction.atomic
 def renew_lease(node: Node, rental_id, stage: str | None = None, progress: float | None = None) -> bool:
-    """續約成功回傳 True;租借已結束、時數用盡或機主收回時回傳 False,Agent 應立即停止容器。"""
+    """續約成功回傳 True;租借已結束、時數用盡或設備收回時回傳 False,Agent 應立即停止容器。"""
     rental = (
         Rental.objects.select_for_update()
         .filter(pk=rental_id, node=node, status__in=Rental.ON_NODE)
@@ -161,7 +161,7 @@ def renew_lease(node: Node, rental_id, stage: str | None = None, progress: float
         return False
     now = timezone.now()
     if not node_accepts_rental(node):
-        finish(rental, Rental.Status.ENDED, "機主收回設備", now=now)
+        finish(rental, Rental.Status.ENDED, "設備已收回", now=now)
         return False
     if rental.expires_at and rental.expires_at <= now:
         finish(rental, Rental.Status.EXPIRED, "租借時間到期", now=now)
